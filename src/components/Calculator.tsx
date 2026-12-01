@@ -124,10 +124,11 @@ const EMPLOYMENT_TYPES: {
 interface CalculatorProps {
   state: CalculatorState;
   onChange: (state: CalculatorState) => void;
-  onRename?: (name: string) => void;
+  /** Suggests a scenario name derived from the inputs. */
+  onAutoName?: (name: string) => void;
 }
 
-export function Calculator({ state, onChange, onRename }: CalculatorProps) {
+export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
   const [openSection, setOpenSection] = useState<string | null>(null);
   const [showTaxBreakdown, setShowTaxBreakdown] = useState(false);
 
@@ -334,14 +335,15 @@ export function Calculator({ state, onChange, onRename }: CalculatorProps) {
                     updateState({ targetSalary: val });
                   } else {
                     updateState({ hourlyRate: val });
-                    // Auto-update title if not customized
-                    if (onRename && val > 0) {
+                    // Suggest a title; the parent ignores it once the user
+                    // has named the scenario themselves
+                    if (onAutoName && val > 0) {
                       const countryData = getCountry(state.country);
                       const regionData = countryData?.regions.find(
                         (r) => r.code === state.region,
                       );
                       const regionName = regionData?.name ?? state.region;
-                      onRename(`$${val}/hr in ${regionName}`);
+                      onAutoName(`$${val}/hr in ${regionName}`);
                     }
                   }
                 }}

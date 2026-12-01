@@ -20,7 +20,7 @@ const CompareView = lazy(() =>
 );
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FooterContent } from "@/components/FooterContent";
-import { useScenarios } from "@/hooks/useScenarios";
+import { useScenarios, getScenarioName } from "@/hooks/useScenarios";
 import { useTheme } from "@/hooks/useTheme";
 import { DEFAULT_STATE, type CalculatorState, type Currency } from "@/types";
 
@@ -56,10 +56,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-// Legacy storage keys for migration
-const LEGACY_STORAGE_KEY_LEFT = "celery-calculator-left";
-const LEGACY_STORAGE_KEY_RIGHT = "celery-calculator-right";
 
 type ViewMode = "calculator" | "compare";
 
@@ -114,6 +110,21 @@ function detectCountryFromLocale(): "CA" | "US" {
   return "US";
 }
 
+/* Starting location for a visitor with nothing saved. Passed to useScenarios,
+   which applies it only when it creates the first scenarios: once a location
+   has been saved, the browser locale is never consulted again. */
+function detectLocationDefaults(): Partial<CalculatorState> {
+  const country = detectCountryFromLocale();
+  const region = country === "CA" ? "ON" : "CA";
+  return {
+    country,
+    region,
+    currency:
+      getCountry(country)?.currency ?? (country === "CA" ? "CAD" : "USD"),
+    holidaysPerYear: getHolidayCount(country, region),
+  };
+}
+
 function App() {
   // Initialize theme early so it applies to all screens including onboarding
   useTheme();
@@ -125,13 +136,13 @@ function App() {
     createScenario,
     deleteScenario,
     renameScenario,
+    suggestScenarioName,
     updateActiveScenario,
     getActiveScenario,
     updateAllScenarios,
-  } = useScenarios();
+  } = useScenarios(detectLocationDefaults);
 
   const [viewMode, setViewMode] = useState<ViewMode>("calculator");
-  const [hasAutoDetected, setHasAutoDetected] = useState(false);
   const [editingTabId, setEditingTabId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
   const [locationConfirmed, setLocationConfirmed] = useState(() => {
@@ -142,28 +153,6 @@ function App() {
   const [showSaved, setShowSaved] = useState(false);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Migrate legacy data on first load, or create default scenarios
-  useEffect(() => {
-    if (scenarios.length === 0) {
-      const legacyLeft = localStorage.getItem(LEGACY_STORAGE_KEY_LEFT);
-      if (legacyLeft) {
-        try {
-          const state = JSON.parse(legacyLeft) as CalculatorState;
-          createScenario(state); // "Current Job" with legacy data
-          createScenario(); // "New Job" with defaults
-          localStorage.removeItem(LEGACY_STORAGE_KEY_LEFT);
-          localStorage.removeItem(LEGACY_STORAGE_KEY_RIGHT);
-        } catch {
-          createScenario(); // "Current Job"
-          createScenario(); // "New Job"
-        }
-      } else {
-        createScenario(); // "Current Job"
-        createScenario(); // "New Job"
-      }
-    }
-  }, [scenarios.length, createScenario]);
 
   /* Warm the lazy view chunks once the first screen is up. The onboarding
      screen does not need them, but the very next thing a visitor does is
@@ -181,33 +170,6 @@ function App() {
     const t = setTimeout(warm, 300);
     return () => clearTimeout(t);
   }, []);
-
-  // Auto-detect location from browser locale on first load
-  useEffect(() => {
-    if (!hasAutoDetected && scenarios.length > 0) {
-      const detectedCountry = detectCountryFromLocale();
-      const activeState = getActiveScenario()?.state;
-      // Only auto-detect if still on defaults
-      if (activeState && activeState.country !== detectedCountry) {
-        const defaultRegion = detectedCountry === "CA" ? "ON" : "CA";
-        const countryData = getCountry(detectedCountry);
-        const holidays = getHolidayCount(detectedCountry, defaultRegion);
-        updateAllScenarios({
-          country: detectedCountry,
-          region: defaultRegion,
-          currency:
-            countryData?.currency ?? (detectedCountry === "CA" ? "CAD" : "USD"),
-          holidaysPerYear: holidays,
-        });
-      }
-      setHasAutoDetected(true);
-    }
-  }, [
-    hasAutoDetected,
-    scenarios.length,
-    getActiveScenario,
-    updateAllScenarios,
-  ]);
 
   // Get current state from active scenario
   const activeScenario = getActiveScenario();
@@ -246,10 +208,10 @@ function App() {
 
   const handleCreateScenario = useCallback(() => {
     const newId = createScenario();
-    // Auto-enter edit mode for the new tab
-    const jobLetter = String.fromCharCode(65 + scenarios.length);
+    // Auto-enter edit mode for the new tab, showing the name it was given
     setEditingTabId(newId);
-    setEditingName(`Job ${jobLetter}`);
+    setEditingName(getScenarioName(scenarios.length));
+    setViewMode("calculator");
   }, [createScenario, scenarios.length]);
 
   const handleDeleteScenario = useCallback(
@@ -655,9 +617,9 @@ function App() {
                 <Calculator
                   state={currentState}
                   onChange={handleStateChange}
-                  onRename={(name) => {
+                  onAutoName={(name) => {
                     if (activeScenarioId) {
-                      renameScenario(activeScenarioId, name);
+                      suggestScenarioName(activeScenarioId, name);
                     }
                   }}
                 />

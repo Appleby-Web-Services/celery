@@ -15,13 +15,81 @@ function generateId(): string {
   return Math.random().toString(36).substring(2, 9);
 }
 
+// Legacy storage keys, from before scenarios existed
+const LEGACY_STORAGE_KEY_LEFT = "celery-calculator-left";
+const LEGACY_STORAGE_KEY_RIGHT = "celery-calculator-right";
+
 // Generate scenario name based on position
-function getScenarioName(index: number): string {
+export function getScenarioName(index: number): string {
   if (index === 0) return "Current Job";
   if (index === 1) return "New Job";
   // Third+ scenarios: New Job B, New Job C, etc.
   const letter = String.fromCharCode(64 + index); // 2->B, 3->C, etc.
   return `New Job ${letter}`;
+}
+
+/* Names the app hands out itself: the positional defaults and the
+   "$50/hr in Ontario" suggestion. Anything else was typed by the user. */
+const AUTO_NAME =
+  /^(Current Job|New Job( [A-Z])?|Job [A-Z]|Untitled|\$[\d.,]+\/hr in .+)$/;
+
+/** True once the user has named the scenario; such a name is never replaced. */
+export function hasCustomName(scenario: SavedScenario): boolean {
+  return scenario.nameIsCustom ?? !AUTO_NAME.test(scenario.name);
+}
+
+/** The fields that follow the user's location rather than a single job. */
+function locationOf(
+  state: CalculatorState,
+): Pick<
+  CalculatorState,
+  "country" | "region" | "currency" | "holidaysPerYear"
+> {
+  return {
+    country: state.country,
+    region: state.region,
+    currency: state.currency,
+    holidaysPerYear: state.holidaysPerYear,
+  };
+}
+
+function readLegacyState(): CalculatorState | null {
+  try {
+    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY_LEFT);
+    return legacy
+      ? normalizeState(JSON.parse(legacy) as Partial<CalculatorState>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Scenarios for this session: the saved ones if there are any, otherwise a
+ * fresh "Current Job" / "New Job" pair.
+ *
+ * `freshDefaults` (the location guessed from the browser) is applied only on
+ * that fresh path. Saved scenarios already carry the location the user chose,
+ * and a guess must never overwrite a choice.
+ */
+function initialScenarios(
+  freshDefaults?: () => Partial<CalculatorState>,
+): SavedScenario[] {
+  const saved = loadScenarios();
+  if (saved.length > 0) return saved;
+
+  const first =
+    readLegacyState() ??
+    normalizeState({ ...DEFAULT_STATE, ...freshDefaults?.() });
+  const second = normalizeState({ ...DEFAULT_STATE, ...locationOf(first) });
+  const now = Date.now();
+  return [first, second].map((state, index) => ({
+    id: generateId(),
+    name: getScenarioName(index),
+    state,
+    createdAt: now,
+    updatedAt: now,
+  }));
 }
 
 function loadScenarios(): SavedScenario[] {
@@ -173,20 +241,21 @@ function normalizeState(
   return merged;
 }
 
-export function useScenarios() {
+export function useScenarios(freshDefaults?: () => Partial<CalculatorState>) {
   const [scenarios, setScenarios] = useState<SavedScenario[]>(() =>
-    loadScenarios(),
+    initialScenarios(freshDefaults),
   );
+  // The first scenario ("Current Job" for a new visitor) starts active
   const [activeScenarioId, setActiveScenarioId] = useState<string | null>(
-    () => {
-      const loaded = loadScenarios();
-      return loaded.length > 0 ? loaded[0].id : null;
-    },
+    () => scenarios[0]?.id ?? null,
   );
 
   // Persist whenever scenarios change
   useEffect(() => {
     persistScenarios(scenarios);
+    // Any legacy data has been migrated into the scenarios just saved
+    localStorage.removeItem(LEGACY_STORAGE_KEY_LEFT);
+    localStorage.removeItem(LEGACY_STORAGE_KEY_RIGHT);
   }, [scenarios]);
 
   const saveScenario = useCallback(
@@ -264,34 +333,55 @@ export function useScenarios() {
     [activeScenarioId],
   );
 
+  // A name the user typed. It sticks: suggestions no longer replace it.
   const renameScenario = useCallback((id: string, name: string): void => {
-    setScenarios((prev) => prev.map((s) => (s.id === id ? { ...s, name } : s)));
+    setScenarios((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, name, nameIsCustom: true } : s)),
+    );
   }, []);
 
-  const createScenario = useCallback((baseState?: CalculatorState): string => {
-    const state = normalizeState(baseState ?? DEFAULT_STATE);
-    const now = Date.now();
-    const newId = generateId();
-
-    setScenarios((prev) => {
-      const newScenario: SavedScenario = {
-        id: newId,
-        name: getScenarioName(prev.length), // Use prev.length for accurate count
-        state,
-        createdAt: now,
-        updatedAt: now,
-      };
-
-      const updated = [...prev, newScenario];
-      if (updated.length > MAX_SCENARIOS) {
-        return updated.slice(0, MAX_SCENARIOS);
-      }
-      return updated;
-    });
-
-    setActiveScenarioId(newId);
-    return newId;
+  // A name derived from the inputs. Ignored once the user has named the tab.
+  const suggestScenarioName = useCallback((id: string, name: string): void => {
+    setScenarios((prev) =>
+      prev.map((s) => (s.id === id && !hasCustomName(s) ? { ...s, name } : s)),
+    );
   }, []);
+
+  const createScenario = useCallback(
+    (baseState?: CalculatorState): string => {
+      const now = Date.now();
+      const newId = generateId();
+
+      setScenarios((prev) => {
+        /* A new job is still taxed where the user lives, so it starts from
+           the current location and currency rather than the app defaults. */
+        const current = prev.find((s) => s.id === activeScenarioId) ?? prev[0];
+        const state = normalizeState(
+          baseState ?? {
+            ...DEFAULT_STATE,
+            ...(current ? locationOf(current.state) : {}),
+          },
+        );
+        const newScenario: SavedScenario = {
+          id: newId,
+          name: getScenarioName(prev.length), // Use prev.length for accurate count
+          state,
+          createdAt: now,
+          updatedAt: now,
+        };
+
+        const updated = [...prev, newScenario];
+        if (updated.length > MAX_SCENARIOS) {
+          return updated.slice(0, MAX_SCENARIOS);
+        }
+        return updated;
+      });
+
+      setActiveScenarioId(newId);
+      return newId;
+    },
+    [activeScenarioId],
+  );
 
   const getActiveScenario = useCallback((): SavedScenario | null => {
     if (!activeScenarioId) return null;
@@ -334,6 +424,7 @@ export function useScenarios() {
     loadScenario,
     deleteScenario,
     renameScenario,
+    suggestScenarioName,
     createScenario,
     getActiveScenario,
     updateActiveScenario,
