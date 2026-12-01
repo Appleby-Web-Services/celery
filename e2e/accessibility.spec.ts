@@ -15,8 +15,37 @@ test.describe('Accessibility', () => {
     expect(accessibilityScanResults.violations).toEqual([]);
   });
 
+  test('calculator and compare views have no detectable issues', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Calculate My Salary/i }).click();
+    await expect(page.getByLabel(/hourly rate/i)).toBeVisible();
+
+    // Open every collapsible section in turn so its controls are scanned too
+    const scan = async () => {
+      // Entrance animations fade text in; axe would read that as low contrast
+      await page.waitForTimeout(600);
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+    };
+
+    await scan();
+    for (const section of [/Work schedule/i, /^Taxes$/i, /Extras/i]) {
+      await page.getByRole('button', { name: section }).first().click();
+      await scan();
+    }
+
+    await page.getByRole('button', { name: 'Compare', exact: true }).click();
+    await expect(page.getByText(/Comparing 2 scenarios/i)).toBeVisible();
+    await scan();
+  });
+
   test('calculator inputs have proper labels', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: /Calculate My Salary/i }).click();
+    await page.getByRole('button', { name: /Work schedule/i }).click();
+    await expect(page.getByLabel('Hours/day')).toBeVisible();
 
     // All inputs should have associated labels
     const inputs = page.locator('input');
