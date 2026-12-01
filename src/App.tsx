@@ -214,6 +214,21 @@ function App() {
     setViewMode("calculator");
   }, [createScenario, scenarios.length]);
 
+  /* Commit the rename field. A name left as it was is not a rename, so it
+     does not mark the scenario as user-named. */
+  const commitRename = useCallback(
+    (id: string, currentName: string) => {
+      const name = editingName.trim();
+      if (name && name !== currentName) renameScenario(id, name);
+      setEditingTabId(null);
+    },
+    [editingName, renameScenario],
+  );
+
+  const handleOpenCompare = useCallback(() => {
+    setViewMode("compare");
+  }, []);
+
   const handleDeleteScenario = useCallback(
     (id: string, e: React.MouseEvent) => {
       e.stopPropagation();
@@ -437,100 +452,105 @@ function App() {
           </div>
         </header>
 
-        {/* Tab Navigation */}
+        {/* Tab Navigation. One row from lg up. Below that the location
+            selector takes its own row above the tabs, and the tab strip
+            scrolls sideways on its own if there are more tabs than fit, so
+            the page itself never grows wider than the viewport. */}
         <nav className="mb-6">
-          <div className="flex items-center gap-1 border-b border-border">
+          <div className="flex flex-wrap items-center gap-x-1 border-b border-border">
             {/* Scenario tabs */}
-            {scenarios.map((scenario, index) => {
-              const isActive =
-                scenario.id === activeScenarioId && viewMode === "calculator";
-              const isEditing = editingTabId === scenario.id;
-              const displayName =
-                scenario.name || `Job ${String.fromCharCode(65 + index)}`;
+            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto lg:flex-none">
+              {scenarios.map((scenario, index) => {
+                const isActive =
+                  scenario.id === activeScenarioId && viewMode === "calculator";
+                const isEditing = editingTabId === scenario.id;
+                const displayName =
+                  scenario.name || `Job ${String.fromCharCode(65 + index)}`;
 
-              return (
-                <div
-                  key={scenario.id}
-                  className={`
-                    group relative px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer
+                return (
+                  <div
+                    key={scenario.id}
+                    className={`
+                    group relative shrink-0 px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer
                     ${
                       isActive
                         ? "text-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     }
                   `}
-                  onClick={() => handleSelectScenario(scenario.id)}
-                  onDoubleClick={(e) => {
-                    e.stopPropagation();
-                    setEditingTabId(scenario.id);
-                    setEditingName(displayName);
-                  }}
-                  title={displayName}
-                >
-                  {isEditing ? (
-                    <input
-                      type="text"
-                      value={editingName}
-                      onChange={(e) => setEditingName(e.target.value)}
-                      onBlur={() => {
-                        if (editingName.trim()) {
-                          renameScenario(scenario.id, editingName.trim());
-                        }
-                        setEditingTabId(null);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          if (editingName.trim()) {
-                            renameScenario(scenario.id, editingName.trim());
+                    onClick={() => handleSelectScenario(scenario.id)}
+                    onDoubleClick={(e) => {
+                      e.stopPropagation();
+                      setEditingTabId(scenario.id);
+                      setEditingName(displayName);
+                    }}
+                    title={displayName}
+                  >
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        aria-label="Scenario name"
+                        value={editingName}
+                        onChange={(e) => setEditingName(e.target.value)}
+                        // Select the current name so typing replaces it
+                        onFocus={(e) => e.target.select()}
+                        onBlur={() => commitRename(scenario.id, displayName)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            commitRename(scenario.id, displayName);
+                          } else if (e.key === "Escape") {
+                            setEditingTabId(null);
                           }
-                          setEditingTabId(null);
-                        } else if (e.key === "Escape") {
-                          setEditingTabId(null);
-                        }
-                      }}
-                      onClick={(e) => e.stopPropagation()}
-                      autoFocus
-                      className="bg-transparent border-b border-primary outline-none w-full max-w-[200px]"
-                    />
-                  ) : (
-                    <span className="truncate max-w-[200px]">
-                      {displayName}
-                    </span>
-                  )}
-                  {/* Delete button - absolutely positioned top-right on hover */}
-                  {scenarios.length > 1 && !isEditing && (
-                    <button
-                      onClick={(e) => handleDeleteScenario(scenario.id, e)}
-                      className="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 p-0.5 rounded-full bg-muted hover:bg-destructive/20 hover:text-destructive transition-all"
-                      aria-label="Delete scenario"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  )}
-                  {/* Active indicator */}
-                  {isActive && (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
-                  )}
-                </div>
-              );
-            })}
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                        autoFocus
+                        className="bg-transparent border-b border-primary outline-none w-full max-w-[200px]"
+                      />
+                    ) : (
+                      <span className="block truncate max-w-[200px]">
+                        {displayName}
+                      </span>
+                    )}
+                    {/* Delete button, top-right. Shown on hover or keyboard
+                        focus, and always on the active tab: touch screens
+                        have no hover, so there a tap selects the tab and
+                        reveals it. */}
+                    {scenarios.length > 1 && !isEditing && (
+                      <button
+                        onClick={(e) => handleDeleteScenario(scenario.id, e)}
+                        className={`absolute top-0 right-0 p-0.5 rounded-full bg-muted hover:bg-destructive/20 hover:text-destructive transition-all group-hover:opacity-100 focus-visible:opacity-100 ${
+                          isActive ? "opacity-100" : "opacity-0"
+                        }`}
+                        aria-label={`Delete ${displayName}`}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    )}
+                    {/* Active indicator */}
+                    {isActive && (
+                      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
+                    )}
+                  </div>
+                );
+              })}
 
-            {/* Add tab button */}
-            <button
-              onClick={handleCreateScenario}
-              className="flex items-center gap-1 px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Add scenario"
-            >
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Add</span>
-            </button>
+              {/* Add tab button */}
+              <button
+                onClick={handleCreateScenario}
+                className="flex shrink-0 items-center gap-1 px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Add scenario"
+              >
+                <Plus className="h-4 w-4" />
+                <span className="hidden sm:inline">Add</span>
+              </button>
+            </div>
 
             {/* Spacer */}
-            <div className="flex-1" />
+            <div className="hidden flex-1 lg:block" />
 
             {/* Location selector */}
-            <div className="flex items-center gap-2 px-3 py-1.5 border-b-2 border-transparent">
-              <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+            <div className="order-first flex w-full min-w-0 items-center gap-2 px-3 py-1.5 border-b-2 border-transparent lg:order-none lg:w-auto">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <span className="text-xs text-muted-foreground hidden sm:inline">
                 My location
               </span>
@@ -538,7 +558,10 @@ function App() {
                 value={currentState.country}
                 onValueChange={handleCountryChange}
               >
-                <SelectTrigger className="h-7 w-[145px] text-xs border-0 bg-transparent px-2 focus:ring-0 focus:ring-offset-0">
+                <SelectTrigger
+                  aria-label="Country"
+                  className="h-7 w-[145px] text-xs border-0 bg-transparent px-2 focus:ring-0 focus:ring-offset-0"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -556,7 +579,12 @@ function App() {
                   value={currentState.region}
                   onValueChange={handleRegionChange}
                 >
-                  <SelectTrigger className="h-7 w-auto min-w-[8rem] text-xs border-0 bg-transparent px-2 focus:ring-0 focus:ring-offset-0">
+                  <SelectTrigger
+                    aria-label={
+                      currentState.country === "CA" ? "Province" : "State"
+                    }
+                    className="h-7 w-auto min-w-[8rem] text-xs border-0 bg-transparent px-2 focus:ring-0 focus:ring-offset-0"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -574,7 +602,10 @@ function App() {
                   value={currentState.currency}
                   onValueChange={handleCurrencyChange}
                 >
-                  <SelectTrigger className="h-7 w-[90px] text-xs border-0 bg-transparent px-2 focus:ring-0 focus:ring-offset-0">
+                  <SelectTrigger
+                    aria-label="Currency"
+                    className="h-7 w-[90px] text-xs border-0 bg-transparent px-2 focus:ring-0 focus:ring-offset-0"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -591,9 +622,9 @@ function App() {
             {/* Compare tab */}
             {canCompare && (
               <button
-                onClick={() => setViewMode("compare")}
+                onClick={handleOpenCompare}
                 className={`
-                  relative flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors
+                  relative flex shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors
                   ${
                     viewMode === "compare"
                       ? "text-foreground"
