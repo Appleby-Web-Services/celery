@@ -15,7 +15,7 @@
     "test:e2e:ui": "playwright test --ui",
     "perf": "bun run tools/measure-perf.ts",
     "a11y": "bun run tools/audit-a11y.ts",
-    "verify": "bun run typecheck && bun run test:run && bun run build && bun run tools/verify.ts"
+    "verify": "bun run typecheck && bun run lint && bun run test:run && bun run build && bun run tools/verify.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.2.9",
