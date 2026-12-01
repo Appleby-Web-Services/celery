@@ -309,7 +309,8 @@ function App() {
               <h2 className="text-lg font-medium">Let's get started</h2>
               <p className="text-sm text-muted-foreground">
                 First, tell us where you pay taxes so we can estimate your
-                take-home pay with the correct 2026 tax brackets.
+                take-home pay using 2026 tax brackets. Results are estimates,
+                not tax advice.
               </p>
             </div>
 
@@ -399,7 +400,8 @@ function App() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Your data stays on your device. Nothing is sent to any server.
+            Your salary inputs stay in your browser. Anonymous usage analytics
+            (PostHog) are collected.
           </p>
         </div>
       </main>

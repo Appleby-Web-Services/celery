@@ -15,7 +15,7 @@ const faqs = [
   {
     question: "Is my data saved or shared?",
     answer:
-      "All calculations happen locally in your browser. Your data is stored only on your device using localStorage and is never sent to any server.",
+      "All calculations happen locally in your browser. The rates, salaries and scenarios you enter are stored only on your device using localStorage and are not sent to any server. Separately, anonymous usage analytics (PostHog) record page views and which features are used, not the amounts you enter.",
   },
   {
     question: "How do I compare job offers?",
@@ -83,22 +83,23 @@ export function FooterContent() {
           <div className="text-xs text-muted-foreground space-y-3 leading-relaxed">
             <p>
               <span className="text-foreground/80 font-medium">
-                Local only.
+                Your numbers stay here.
               </span>{" "}
-              All calculations happen in your browser. Data stays in
-              localStorage, never transmitted to any server.
+              Rates, salaries and scenarios are calculated in your browser and
+              saved in its localStorage. They are not sent to us or anyone else.
             </p>
             <p>
               <span className="text-foreground/80 font-medium">Analytics.</span>{" "}
-              Anonymous usage analytics via PostHog. No personal or financial
-              data collected.
+              Anonymous usage analytics are collected with PostHog: page views
+              and which features get used, never the amounts you enter. PostHog
+              sets a cookie to tell visits apart.
             </p>
             <p>
               <span className="text-foreground/80 font-medium">
-                No cookies.
+                Exchange rates.
               </span>{" "}
-              No tracking cookies. Exchange rates fetched from Frankfurter API
-              without personal data.
+              Fetched from the Frankfurter API. The request carries no personal
+              data.
             </p>
           </div>
         </section>
