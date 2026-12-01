@@ -230,8 +230,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
       <div className="space-y-4 lg:space-y-6">
         {/* Employment Type */}
         <div className="space-y-3">
-          <Label className="text-sm font-medium">Employment type</Label>
-          <div className="flex flex-wrap gap-2">
+          <Label id="calc-employment-type" className="text-sm font-medium">
+            Employment type
+          </Label>
+          <div
+            role="group"
+            aria-labelledby="calc-employment-type"
+            className="flex flex-wrap gap-2"
+          >
             {EMPLOYMENT_TYPES.map((type) => {
               /* "Employee" covers both the hourly and the salaried employee
                  types; the Hourly/Salary toggle below picks between them. */
@@ -244,6 +250,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                     <TooltipTrigger asChild>
                       <button
                         onClick={() => handleEmploymentTypeChange(type.value)}
+                        aria-pressed={isSelected}
                         className={`
                           px-3 py-2 text-sm rounded-lg border transition-all
                           ${
@@ -269,7 +276,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
         {/* Rate Input */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label className="text-sm font-medium">
+            <Label htmlFor="calc-rate" className="text-sm font-medium">
               {state.employmentType === "contractor-retainer"
                 ? "Monthly retainer"
                 : employeeSalaryMode
@@ -285,6 +292,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       calculationMode: "hourlyToSalary",
                     })
                   }
+                  aria-pressed={!employeeSalaryMode}
                   className={`px-2 py-0.5 rounded transition-colors ${
                     !employeeSalaryMode
                       ? "bg-primary text-primary-foreground"
@@ -300,6 +308,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       calculationMode: "salaryToHourly",
                     })
                   }
+                  aria-pressed={employeeSalaryMode}
                   className={`px-2 py-0.5 rounded transition-colors ${
                     employeeSalaryMode
                       ? "bg-primary text-primary-foreground"
@@ -317,6 +326,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                 $
               </span>
               <Input
+                id="calc-rate"
                 type={employeeSalaryMode ? "text" : "number"}
                 inputMode="numeric"
                 min={0}
@@ -358,7 +368,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
               value={state.currency}
               onValueChange={(v) => updateState({ currency: v as Currency })}
             >
-              <SelectTrigger className="w-28 h-10">
+              <SelectTrigger className="w-28 h-10" aria-label="Pay currency">
                 <SelectValue>
                   <span className="mr-1">{CURRENCY_FLAGS[state.currency]}</span>
                   <span>{state.currency}</span>
@@ -408,10 +418,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                   </p>
                   <div className="flex items-center gap-3">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">
+                      <Label
+                        htmlFor="calc-min-hrs-mo"
+                        className="text-xs text-muted-foreground"
+                      >
                         Min hrs/mo
                       </Label>
                       <Input
+                        id="calc-min-hrs-mo"
                         type="number"
                         min={1}
                         max={300}
@@ -425,10 +439,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">
+                      <Label
+                        htmlFor="calc-max-hrs-mo"
+                        className="text-xs text-muted-foreground"
+                      >
                         Max hrs/mo
                       </Label>
                       <Input
+                        id="calc-max-hrs-mo"
                         type="number"
                         min={1}
                         max={300}
@@ -449,8 +467,9 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
               ) : (
                 /* Non-retainer: full schedule details */
                 <>
-                  {/* Fixed monthly hours toggle */}
-                  <div className="flex items-center gap-2">
+                  {/* Fixed monthly hours toggle. The top padding keeps the
+                      switch a clear 24px from the section header above. */}
+                  <div className="flex items-center gap-2 pt-1">
                     <Label htmlFor="fixedMonthly" className="text-sm">
                       Fixed monthly hours
                     </Label>
@@ -466,10 +485,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                   {state.useFixedMonthlyHours ? (
                     /* Fixed monthly hours mode */
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">
+                      <Label
+                        htmlFor="calc-hours-per-month"
+                        className="text-xs text-muted-foreground"
+                      >
                         Hours per month
                       </Label>
                       <Input
+                        id="calc-hours-per-month"
                         type="number"
                         min={1}
                         max={300}
@@ -494,10 +517,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                     <>
                       <div className="grid grid-cols-3 gap-3">
                         <div className="space-y-1">
-                          <Label className="text-xs text-muted-foreground">
+                          <Label
+                            htmlFor="calc-hours-day"
+                            className="text-xs text-muted-foreground"
+                          >
                             Hours/day
                           </Label>
                           <Input
+                            id="calc-hours-day"
                             type="number"
                             min={1}
                             max={16}
@@ -511,10 +538,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs text-muted-foreground">
+                          <Label
+                            htmlFor="calc-days-week"
+                            className="text-xs text-muted-foreground"
+                          >
                             Days/week
                           </Label>
                           <Input
+                            id="calc-days-week"
                             type="number"
                             min={1}
                             max={7}
@@ -528,10 +559,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs text-muted-foreground">
+                          <Label
+                            htmlFor="calc-holidays"
+                            className="text-xs text-muted-foreground"
+                          >
                             Holidays
                           </Label>
                           <Input
+                            id="calc-holidays"
                             type="number"
                             min={0}
                             max={20}
@@ -547,10 +582,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       </div>
                       <div className="grid grid-cols-3 gap-3">
                         <div className="space-y-1">
-                          <Label className="text-xs text-muted-foreground">
+                          <Label
+                            htmlFor="calc-pto-days"
+                            className="text-xs text-muted-foreground"
+                          >
                             PTO days
                           </Label>
                           <Input
+                            id="calc-pto-days"
                             type="number"
                             min={0}
                             max={60}
@@ -565,10 +604,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs text-muted-foreground">
+                          <Label
+                            htmlFor="calc-sick-days"
+                            className="text-xs text-muted-foreground"
+                          >
                             Sick days
                           </Label>
                           <Input
+                            id="calc-sick-days"
                             type="number"
                             min={0}
                             max={30}
@@ -609,30 +652,40 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
               open={openSection === "tax"}
               onOpenChange={() => toggleSection("tax")}
             >
-              <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-3 lg:px-5 lg:py-3.5 hover:bg-muted/50 transition-colors border-t">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium">Taxes</span>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <HelpCircle className="h-3.5 w-3.5 text-muted-foreground" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="max-w-xs">
-                          Uses {DATA_YEAR} federal brackets and payroll rates.
-                          Regional taxes are approximate.
-                        </p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+              {/* The help button sits beside the trigger, not inside it: a
+                  button nested in a button is unreachable by keyboard and
+                  screen reader. The trailing trigger repeats the first for
+                  pointer users only, so the whole row stays clickable. */}
+              <div className="flex items-center gap-2 w-full hover:bg-muted/50 transition-colors border-t">
+                <CollapsibleTrigger className="pl-4 py-3 lg:pl-5 lg:py-3.5 text-sm font-medium">
+                  Taxes
+                </CollapsibleTrigger>
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger aria-label="About the tax estimate">
+                      <HelpCircle className="h-3.5 w-3.5 text-muted-foreground" />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p className="max-w-xs">
+                        Uses {DATA_YEAR} federal brackets and payroll rates.
+                        Regional taxes are approximate.
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+                <CollapsibleTrigger
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="flex flex-1 items-center justify-between pr-4 py-3 lg:pr-5 lg:py-3.5"
+                >
                   <span className="text-xs text-muted-foreground">
                     {formatPercent(effectiveTaxBreakdown.effectiveRate)}
                   </span>
-                </div>
-                <ChevronRight
-                  className={`h-4 w-4 text-muted-foreground transition-transform ${openSection === "tax" ? "rotate-90" : ""}`}
-                />
-              </CollapsibleTrigger>
+                  <ChevronRight
+                    className={`h-4 w-4 text-muted-foreground transition-transform ${openSection === "tax" ? "rotate-90" : ""}`}
+                  />
+                </CollapsibleTrigger>
+              </div>
               <CollapsibleContent className="px-4 pb-4 lg:px-5 lg:pb-5 space-y-3 lg:space-y-4">
                 <div className="space-y-3 lg:space-y-4 text-sm">
                   {/* Federal brackets */}
@@ -788,10 +841,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
               <div className="space-y-4 lg:space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">
+                    <Label
+                      htmlFor="calc-annual-bonus"
+                      className="text-xs text-muted-foreground"
+                    >
                       Annual bonus
                     </Label>
                     <Input
+                      id="calc-annual-bonus"
                       type="number"
                       min={0}
                       value={state.annualBonus || ""}
@@ -818,7 +875,10 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                         })
                       }
                     >
-                      <SelectTrigger className="h-9">
+                      <SelectTrigger
+                        className="h-9"
+                        aria-label="Annual bonus tax treatment"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -834,10 +894,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                   <div className="space-y-1 sm:col-span-2">
-                    <Label className="text-xs text-muted-foreground">
+                    <Label
+                      htmlFor="calc-sign-on-bonus-one-time"
+                      className="text-xs text-muted-foreground"
+                    >
                       Sign-on bonus (one-time)
                     </Label>
                     <Input
+                      id="calc-sign-on-bonus-one-time"
                       type="number"
                       min={0}
                       value={state.signOnBonus || ""}
@@ -850,10 +914,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">
+                    <Label
+                      htmlFor="calc-spread-years"
+                      className="text-xs text-muted-foreground"
+                    >
                       Spread (years)
                     </Label>
                     <Input
+                      id="calc-spread-years"
                       type="number"
                       min={1}
                       value={state.signOnYears || 1}
@@ -883,7 +951,10 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                         })
                       }
                     >
-                      <SelectTrigger className="h-9">
+                      <SelectTrigger
+                        className="h-9"
+                        aria-label="Sign-on bonus tax treatment"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -899,10 +970,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">
+                    <Label
+                      htmlFor="calc-stipend-annual"
+                      className="text-xs text-muted-foreground"
+                    >
                       Stipend (annual)
                     </Label>
                     <Input
+                      id="calc-stipend-annual"
                       type="number"
                       min={0}
                       value={state.stipendAnnual || ""}
@@ -929,7 +1004,10 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                         })
                       }
                     >
-                      <SelectTrigger className="h-9">
+                      <SelectTrigger
+                        className="h-9"
+                        aria-label="Stipend tax treatment"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -945,10 +1023,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">
+                    <Label
+                      htmlFor="calc-employer-match-annual"
+                      className="text-xs text-muted-foreground"
+                    >
                       Employer match (annual)
                     </Label>
                     <Input
+                      id="calc-employer-match-annual"
                       type="number"
                       min={0}
                       value={state.employerMatchAnnual || ""}
@@ -975,7 +1057,10 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                         })
                       }
                     >
-                      <SelectTrigger className="h-9">
+                      <SelectTrigger
+                        className="h-9"
+                        aria-label="Employer match tax treatment"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1002,7 +1087,10 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                         })
                       }
                     >
-                      <SelectTrigger className="h-9">
+                      <SelectTrigger
+                        className="h-9"
+                        aria-label="Equity value type"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1017,10 +1105,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
 
                   {state.equityMode === "annual" ? (
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">
+                      <Label
+                        htmlFor="calc-annual-equity-value"
+                        className="text-xs text-muted-foreground"
+                      >
                         Annual equity value
                       </Label>
                       <Input
+                        id="calc-annual-equity-value"
                         type="number"
                         min={0}
                         value={state.equityAnnualValue || ""}
@@ -1038,10 +1130,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="space-y-1 sm:col-span-2">
-                        <Label className="text-xs text-muted-foreground">
+                        <Label
+                          htmlFor="calc-total-grant-value"
+                          className="text-xs text-muted-foreground"
+                        >
                           Total grant value
                         </Label>
                         <Input
+                          id="calc-total-grant-value"
                           type="number"
                           min={0}
                           value={state.equityGrantValue || ""}
@@ -1054,10 +1150,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">
+                        <Label
+                          htmlFor="calc-vest-years"
+                          className="text-xs text-muted-foreground"
+                        >
                           Vest (years)
                         </Label>
                         <Input
+                          id="calc-vest-years"
                           type="number"
                           min={1}
                           value={state.equityVestYears || 4}
@@ -1073,10 +1173,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                         />
                       </div>
                       <div className="space-y-1 sm:col-span-2">
-                        <Label className="text-xs text-muted-foreground">
+                        <Label
+                          htmlFor="calc-cliff-months"
+                          className="text-xs text-muted-foreground"
+                        >
                           Cliff (months)
                         </Label>
                         <Input
+                          id="calc-cliff-months"
                           type="number"
                           min={0}
                           value={state.equityCliffMonths || 0}
@@ -1134,12 +1238,12 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                 </p>
                 <div className="space-y-2">
                   <div className="flex items-center gap-1">
-                    <Label className="text-xs text-muted-foreground">
+                    <span className="text-xs leading-none font-medium text-muted-foreground">
                       Conversion margin
-                    </Label>
+                    </span>
                     <TooltipProvider>
                       <Tooltip>
-                        <TooltipTrigger>
+                        <TooltipTrigger aria-label="About the conversion margin">
                           <HelpCircle className="h-3 w-3 text-muted-foreground" />
                         </TooltipTrigger>
                         <TooltipContent>
@@ -1161,6 +1265,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                           onClick={() =>
                             updateState({ traderMargin: preset.value })
                           }
+                          aria-pressed={isPresetSelected}
                           className={`px-2 py-1 text-xs rounded transition-colors ${
                             isPresetSelected
                               ? "bg-primary text-primary-foreground"
@@ -1181,6 +1286,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       max={25}
                       step={0.5}
                       className="w-32"
+                      thumbLabel="Conversion margin (%)"
                     />
                     <span className="text-sm tabular-nums w-10 text-right">
                       {state.traderMargin}%
@@ -1197,7 +1303,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
       <div className="lg:sticky lg:top-4 lg:self-start">
         <div className="rounded-xl border bg-card p-4 sm:p-5 lg:p-6 space-y-4 lg:space-y-5">
           {/* Gross section */}
-          <div>
+          <div data-testid="result-gross">
             <div className="text-sm text-muted-foreground mb-1">
               Gross (before tax)
             </div>
@@ -1252,33 +1358,46 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
           {state.country !== "OTHER" && (
             <div className="py-3 px-4 bg-muted/30 rounded-lg space-y-1.5">
               <div className="space-y-2">
-                <button
-                  onClick={() => setShowTaxBreakdown(!showTaxBreakdown)}
-                  className="w-full flex justify-between items-center text-sm hover:bg-muted/50 -mx-2 px-2 py-1 rounded transition-colors"
-                >
-                  <span className="text-muted-foreground flex items-center gap-1">
+                <div className="flex items-center gap-1 text-sm hover:bg-muted/50 -mx-2 px-2 rounded transition-colors">
+                  <button
+                    onClick={() => setShowTaxBreakdown(!showTaxBreakdown)}
+                    aria-expanded={showTaxBreakdown}
+                    className="text-muted-foreground flex items-center gap-1 py-1"
+                  >
                     <ChevronRight
                       className={`h-3 w-3 transition-transform ${showTaxBreakdown ? "rotate-90" : ""}`}
                     />
                     Taxes ({formatPercent(effectiveTaxBreakdown.effectiveRate)})
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger>
-                          <HelpCircle className="h-3 w-3 text-muted-foreground" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p className="max-w-xs">
-                            {DATA_YEAR} federal brackets and payroll rates.
-                            Regional taxes are approximate.
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  </span>
-                  <span className="tabular-nums text-destructive">
+                  </button>
+                  <TooltipProvider>
+                    <Tooltip>
+                      {/* 24px hit area around a 12px icon; the negative
+                          margin keeps the icon where it was. */}
+                      <TooltipTrigger
+                        aria-label="About the tax estimate"
+                        className="-mx-1.5 inline-flex size-6 shrink-0 items-center justify-center"
+                      >
+                        <HelpCircle className="h-3 w-3 text-muted-foreground" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p className="max-w-xs">
+                          {DATA_YEAR} federal brackets and payroll rates.
+                          Regional taxes are approximate.
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                  {/* Pointer-only repeat of the toggle so the amount is
+                      clickable too; keyboard users have the button above. */}
+                  <button
+                    onClick={() => setShowTaxBreakdown(!showTaxBreakdown)}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="flex-1 py-1 text-right tabular-nums text-destructive"
+                  >
                     −{formatCurrency(effectiveTaxBreakdown.total, homeCurrency)}
-                  </span>
-                </button>
+                  </button>
+                </div>
 
                 {/* Tax bracket breakdown */}
                 {showTaxBreakdown && (
@@ -1397,14 +1516,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
           )}
 
           {/* Take-home section */}
-          <div className="pt-4 border-t">
+          <div className="pt-4 border-t" data-testid="result-net">
             <div className="flex items-center gap-1 mb-1">
               <span className="text-sm text-muted-foreground">
                 Net cash (after tax)
               </span>
               <TooltipProvider>
                 <Tooltip>
-                  <TooltipTrigger>
+                  <TooltipTrigger aria-label="About net cash">
                     <HelpCircle className="h-3.5 w-3.5 text-muted-foreground" />
                   </TooltipTrigger>
                   <TooltipContent>
