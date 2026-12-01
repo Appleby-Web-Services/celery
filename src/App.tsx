@@ -429,8 +429,8 @@ function App() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Your salary inputs stay in your browser. Anonymous usage analytics
-            (PostHog) are collected.
+            Your salary inputs are saved in your browser. Anonymous usage
+            analytics (PostHog) are collected.
           </p>
         </div>
       </main>

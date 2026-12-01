@@ -15,7 +15,7 @@ const faqs = [
   {
     question: "Is my data saved or shared?",
     answer:
-      "All calculations happen locally in your browser. The rates, salaries and scenarios you enter are stored only on your device using localStorage and are not sent to any server. Separately, anonymous usage analytics (PostHog) record page views and which features are used, not the amounts you enter.",
+      "All calculations happen locally in your browser. The rates, salaries and scenarios you enter are saved on your device using localStorage; Celery has no server that receives them. Separately, anonymous usage analytics (PostHog) record page views and clicks, including the label of the button or tab clicked.",
   },
   {
     question: "How do I compare job offers?",
@@ -83,16 +83,17 @@ export function FooterContent() {
           <div className="text-xs text-muted-foreground space-y-3 leading-relaxed">
             <p>
               <span className="text-foreground/80 font-medium">
-                Your numbers stay here.
+                Saved on your device.
               </span>{" "}
               Rates, salaries and scenarios are calculated in your browser and
-              saved in its localStorage. They are not sent to us or anyone else.
+              saved in its localStorage. Celery has no server that receives
+              them.
             </p>
             <p>
               <span className="text-foreground/80 font-medium">Analytics.</span>{" "}
               Anonymous usage analytics are collected with PostHog: page views
-              and which features get used, never the amounts you enter. PostHog
-              sets a cookie to tell visits apart.
+              and clicks, including the label of the button or tab clicked.
+              PostHog sets a cookie to tell visits apart.
             </p>
             <p>
               <span className="text-foreground/80 font-medium">

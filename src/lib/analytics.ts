@@ -63,9 +63,12 @@ export function trackEvent(
   Named product events.
 
   Properties are deliberately coarse: which country and what kind of
-  employment, never a rate, a salary, a region or a scenario name. The site
-  promises that salary inputs stay in the browser, and these events are how
-  that promise is kept in code rather than by convention.
+  employment, never a rate, a salary, a region or a scenario name.
+
+  That covers these events only. PostHog's autocapture is on by default and
+  records the text and title of whatever is clicked, which includes a tab
+  named "$50/hr in Ontario" and the amounts shown on a section header. See
+  "Open decisions" in STATUS.md before describing analytics as figure-free.
 */
 interface CoarseContext {
   country: string;
