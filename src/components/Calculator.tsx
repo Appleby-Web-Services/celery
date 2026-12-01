@@ -233,7 +233,11 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
           <Label className="text-sm font-medium">Employment type</Label>
           <div className="flex flex-wrap gap-2">
             {EMPLOYMENT_TYPES.map((type) => {
-              const isSelected = state.employmentType === type.value;
+              /* "Employee" covers both the hourly and the salaried employee
+                 types; the Hourly/Salary toggle below picks between them. */
+              const isSelected =
+                state.employmentType === type.value ||
+                (type.value === "employee-hourly" && isEmployee);
               return (
                 <TooltipProvider key={type.value}>
                   <Tooltip>
