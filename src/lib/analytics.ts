@@ -58,3 +58,38 @@ export function trackEvent(
   if (posthog) posthog.capture(event, properties);
   else pending.push([event, properties]);
 }
+
+/*
+  Named product events.
+
+  Properties are deliberately coarse: which country and what kind of
+  employment, never a rate, a salary, a region or a scenario name. The site
+  promises that salary inputs stay in the browser, and these events are how
+  that promise is kept in code rather than by convention.
+*/
+interface CoarseContext {
+  country: string;
+  employmentType: string;
+  currency: string;
+}
+
+const coarse = ({ country, employmentType }: CoarseContext) => ({
+  country,
+  employment_type: employmentType,
+});
+
+export const analytics = {
+  onboardingCompleted: (state: CoarseContext) =>
+    trackEvent("onboarding_completed", coarse(state)),
+  calculationChanged: (state: CoarseContext) =>
+    trackEvent("calculation_changed", coarse(state)),
+  scenarioAdded: (scenarioCount: number) =>
+    trackEvent("scenario_added", { scenario_count: scenarioCount }),
+  compareOpened: (scenarioCount: number) =>
+    trackEvent("compare_opened", { scenario_count: scenarioCount }),
+  currencySwitched: (state: CoarseContext) =>
+    trackEvent("currency_switched", {
+      ...coarse(state),
+      currency: state.currency,
+    }),
+};

@@ -21,6 +21,7 @@ const CompareView = lazy(() =>
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FooterContent } from "@/components/FooterContent";
 import { useScenarios, getScenarioName } from "@/hooks/useScenarios";
+import { analytics } from "@/lib/analytics";
 import { useTheme } from "@/hooks/useTheme";
 import { DEFAULT_STATE, type CalculatorState, type Currency } from "@/types";
 
@@ -180,12 +181,18 @@ function App() {
     (newState: CalculatorState) => {
       updateActiveScenario(newState);
 
+      if (newState.currency !== currentState.currency) {
+        analytics.currencySwitched(newState);
+      }
+
       if (debounceRef.current) {
         clearTimeout(debounceRef.current);
       }
 
       debounceRef.current = setTimeout(() => {
         setShowSaved(true);
+        // Once per burst of edits, not once per keystroke
+        analytics.calculationChanged(newState);
 
         if (saveTimeoutRef.current) {
           clearTimeout(saveTimeoutRef.current);
@@ -195,7 +202,7 @@ function App() {
         }, 1500);
       }, 1000);
     },
-    [updateActiveScenario],
+    [updateActiveScenario, currentState.currency],
   );
 
   const handleSelectScenario = useCallback(
@@ -212,6 +219,7 @@ function App() {
     setEditingTabId(newId);
     setEditingName(getScenarioName(scenarios.length));
     setViewMode("calculator");
+    analytics.scenarioAdded(scenarios.length + 1);
   }, [createScenario, scenarios.length]);
 
   /* Commit the rename field. A name left as it was is not a rename, so it
@@ -227,7 +235,8 @@ function App() {
 
   const handleOpenCompare = useCallback(() => {
     setViewMode("compare");
-  }, []);
+    analytics.compareOpened(scenarios.length);
+  }, [scenarios.length]);
 
   const handleDeleteScenario = useCallback(
     (id: string, e: React.MouseEvent) => {
@@ -280,8 +289,12 @@ function App() {
   const handleCurrencyChange = useCallback(
     (currency: string) => {
       updateAllScenarios({ currency: currency as Currency });
+      analytics.currencySwitched({
+        ...currentState,
+        currency: currency as Currency,
+      });
     },
-    [updateAllScenarios],
+    [updateAllScenarios, currentState],
   );
 
   const handleRegionChange = useCallback(
@@ -295,7 +308,8 @@ function App() {
   const handleConfirmLocation = useCallback(() => {
     localStorage.setItem("celery-location-confirmed", "true");
     setLocationConfirmed(true);
-  }, []);
+    analytics.onboardingCompleted(currentState);
+  }, [currentState]);
 
   const currentCountry = getCountry(currentState.country);
   const canCompare = scenarios.length >= 2;
