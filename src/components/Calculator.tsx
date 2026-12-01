@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { ChevronRight, HelpCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,12 +27,8 @@ import { getCountry } from "@/data/holidays-2026";
 import { DATA_YEAR } from "@/data/tax-brackets-2026";
 import { useCalculation } from "@/hooks/useCalculation";
 import { useExchangeRate } from "@/hooks/useExchangeRate";
-import { formatCurrency, formatPercent, calcNetAnnual } from "@/lib/calculate";
-import {
-  getTaxBreakdown,
-  getFederalBracketDetails,
-  getProvincialStateBracketDetails,
-} from "@/lib/tax";
+import { formatCurrency, formatPercent } from "@/lib/calculate";
+import { calculateTakeHome } from "@/lib/compensation";
 import type { CalculatorState, Currency, EmploymentType } from "@/types";
 import { isSelfEmployedFromType } from "@/types";
 
@@ -136,7 +132,7 @@ export function Calculator({ state, onChange, onRename }: CalculatorProps) {
   const [showTaxBreakdown, setShowTaxBreakdown] = useState(false);
 
   const calculation = useCalculation(state);
-  const { convertWithMargin } = useExchangeRate();
+  const { convertCurrency, usingFallbackRates } = useExchangeRate();
 
   const updateState = useCallback(
     (updates: Partial<CalculatorState>) => {
@@ -176,100 +172,25 @@ export function Calculator({ state, onChange, onRename }: CalculatorProps) {
     setOpenSection(openSection === section ? null : section);
   };
 
-  // Home currency based on tax residence country
-  const countryInfo = getCountry(state.country);
-  const homeCurrency: Currency = countryInfo?.currency ?? "CAD";
-
-  // Currency conversion - auto-enable when job currency differs from home currency
-  const currenciesDiffer = state.currency !== homeCurrency;
-  const shouldShowConversion = currenciesDiffer;
-
-  // Convert gross to home currency (for tax calculation when currencies differ)
-  const grossInHomeCurrency = currenciesDiffer
-    ? convertWithMargin(
-        calculation.grossBaseAnnual,
-        state.currency,
-        homeCurrency,
-        0,
-      )
-    : calculation.grossBaseAnnual;
-
-  // Recalculate taxes on home currency amount when currencies differ
-  // (You pay taxes in your home country based on converted income)
-  const effectiveTaxBreakdown = currenciesDiffer
-    ? getTaxBreakdown(
-        state.country,
-        state.region,
-        grossInHomeCurrency,
-        state.isSelfEmployed,
-      )
-    : calculation.taxBreakdown;
-
-  const effectiveFederalBrackets = currenciesDiffer
-    ? getFederalBracketDetails(state.country, grossInHomeCurrency)
-    : calculation.federalBrackets;
-
-  const effectiveProvincialBrackets = currenciesDiffer
-    ? getProvincialStateBracketDetails(
-        state.country,
-        state.region,
-        grossInHomeCurrency,
-      )
-    : calculation.provincialStateBrackets;
-
-  // Net base annual in home currency
-  const netBaseInHomeCurrency = calcNetAnnual(
+  /* Tax and take-home come from the shared calculation so the Compare view
+     shows exactly these numbers. */
+  const takeHome = useMemo(
+    () => calculateTakeHome(state, calculation, convertCurrency),
+    [state, calculation, convertCurrency],
+  );
+  const {
+    homeCurrency,
+    currenciesDiffer,
     grossInHomeCurrency,
-    effectiveTaxBreakdown.total,
-  );
-
-  // For display: base net in job currency, converted from home currency net
-  const netBaseInJobCurrency = currenciesDiffer
-    ? convertWithMargin(netBaseInHomeCurrency, homeCurrency, state.currency, 0)
-    : calculation.netBaseAnnual;
-
-  // Extras-aware tax calculation in home currency (when currencies differ)
-  const grossTaxableInHomeCurrency = currenciesDiffer
-    ? convertWithMargin(
-        calculation.grossTaxableAnnual,
-        state.currency,
-        homeCurrency,
-        0,
-      )
-    : calculation.grossTaxableAnnual;
-
-  const grossCashInHomeCurrency = currenciesDiffer
-    ? convertWithMargin(
-        calculation.grossCashAnnual,
-        state.currency,
-        homeCurrency,
-        0,
-      )
-    : calculation.grossCashAnnual;
-
-  const taxBreakdownWithExtras = getTaxBreakdown(
-    state.country,
-    state.region,
-    grossTaxableInHomeCurrency,
-    state.isSelfEmployed,
-  );
-
-  const netCashInHomeCurrency = calcNetAnnual(
-    grossCashInHomeCurrency,
-    taxBreakdownWithExtras.total,
-  );
-
-  const netCashInJobCurrency = currenciesDiffer
-    ? convertWithMargin(netCashInHomeCurrency, homeCurrency, state.currency, 0)
-    : calculation.netCashAnnual;
-
-  const extrasTaxInHomeCurrency = Math.max(
-    0,
-    taxBreakdownWithExtras.total - effectiveTaxBreakdown.total,
-  );
-
-  // Conversion fee calculation
-  const conversionFeeAmount = netBaseInJobCurrency * (state.traderMargin / 100);
+    taxBreakdown: effectiveTaxBreakdown,
+    federalBrackets: effectiveFederalBrackets,
+    provincialStateBrackets: effectiveProvincialBrackets,
+    netBaseInHomeCurrency,
+    netBaseInJobCurrency,
+    extrasTaxInHomeCurrency,
+    conversionFeeAmount,
+  } = takeHome;
+  const shouldShowConversion = currenciesDiffer;
 
   // Period breakdowns (use home currency net for accurate after-tax amounts)
   const netForBreakdown = currenciesDiffer
@@ -294,12 +215,9 @@ export function Calculator({ state, onChange, onRename }: CalculatorProps) {
   // Convert extras to home currency for display in results column
   const convertExtra = (amount: number) =>
     currenciesDiffer
-      ? convertWithMargin(amount, state.currency, homeCurrency, 0)
+      ? convertCurrency(amount, state.currency, homeCurrency)
       : amount;
   const extrasCurrency = homeCurrency;
-  const netCashInHomeCurrencyWithExtras = currenciesDiffer
-    ? netCashInHomeCurrency + convertExtra(calculation.extrasNonCash)
-    : netCashInJobCurrency + calculation.extrasNonCash;
 
   // Work schedule summary
   const hoursPerWeek = state.hoursPerDay * state.daysPerWeek;
@@ -1299,6 +1217,16 @@ export function Calculator({ state, onChange, onRename }: CalculatorProps) {
                     />
                   </span>
                 </div>
+                {usingFallbackRates && (
+                  <p
+                    role="status"
+                    data-testid="fallback-rates-notice"
+                    className="mt-1 text-xs text-muted-foreground"
+                  >
+                    Live exchange rates could not be loaded. Using approximate
+                    rates, so converted amounts are rough.
+                  </p>
+                )}
               </>
             ) : (
               <div className="text-3xl font-bold tabular-nums text-primary">
@@ -1526,13 +1454,9 @@ export function Calculator({ state, onChange, onRename }: CalculatorProps) {
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Total cash</span>
                 <span className="tabular-nums font-medium">
-                  {formatCurrency(
-                    currenciesDiffer
-                      ? netCashInHomeCurrency
-                      : netCashInJobCurrency,
-                    extrasCurrency,
-                    { showCode: false },
-                  )}
+                  {formatCurrency(takeHome.netCash, extrasCurrency, {
+                    showCode: false,
+                  })}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -1540,11 +1464,9 @@ export function Calculator({ state, onChange, onRename }: CalculatorProps) {
                   Total comp (incl. equity)
                 </span>
                 <span className="tabular-nums font-medium">
-                  {formatCurrency(
-                    netCashInHomeCurrencyWithExtras,
-                    extrasCurrency,
-                    { showCode: false },
-                  )}
+                  {formatCurrency(takeHome.totalComp, extrasCurrency, {
+                    showCode: false,
+                  })}
                 </span>
               </div>
 

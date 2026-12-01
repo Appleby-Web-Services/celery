@@ -1,32 +1,45 @@
+import { useMemo } from "react";
 import { motion } from "framer-motion";
-import { useCalculation } from "@/hooks/useCalculation";
+import { useExchangeRate } from "@/hooks/useExchangeRate";
 import { formatCurrency } from "@/lib/calculate";
+import {
+  calculateCompensation,
+  calculateTakeHome,
+  type ConvertCurrency,
+} from "@/lib/compensation";
 import type { SavedScenario } from "@/types";
 
 interface CompareViewProps {
   scenarios: SavedScenario[];
 }
 
-// Each card is its own component so hooks are called consistently
-// This fixes the "Rendered fewer hooks than expected" error
 function ScenarioCard({
   scenario,
   index,
+  convert,
 }: {
   scenario: SavedScenario;
   index: number;
+  convert: ConvertCurrency;
 }) {
-  const calculation = useCalculation(scenario.state);
-  const effectiveHourly =
-    calculation.billableHours > 0
-      ? calculation.netCashAnnual / calculation.billableHours
-      : 0;
+  /* Same calculation as the calculator, so a scenario reads the same in both
+     views. Amounts are in the home currency: the one tax is paid in, and the
+     one the calculator leads with. */
+  const { calculation, takeHome } = useMemo(() => {
+    const calculation = calculateCompensation(scenario.state);
+    return {
+      calculation,
+      takeHome: calculateTakeHome(scenario.state, calculation, convert),
+    };
+  }, [scenario.state, convert]);
+  const currency = takeHome.homeCurrency;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1 }}
+      data-testid="compare-card"
       className="relative rounded-xl border p-5 transition-all border-border bg-card"
     >
       {/* Scenario name */}
@@ -37,8 +50,11 @@ function ScenarioCard({
       {/* Take-home (primary) */}
       <div className="mb-4">
         <div className="text-xs text-muted-foreground mb-1">Net cash</div>
-        <div className="text-2xl font-semibold tabular-nums">
-          {formatCurrency(calculation.netBaseAnnual, scenario.state.currency)}
+        <div
+          className="text-2xl font-semibold tabular-nums"
+          data-testid="compare-net"
+        >
+          {formatCurrency(takeHome.netBaseInHomeCurrency, currency)}
         </div>
         <div className="text-xs text-muted-foreground">/year after tax</div>
       </div>
@@ -48,25 +64,28 @@ function ScenarioCard({
         <div className="flex justify-between">
           <span className="text-muted-foreground">Total cash</span>
           <span className="tabular-nums font-medium">
-            {formatCurrency(calculation.netCashAnnual, scenario.state.currency)}
+            {formatCurrency(takeHome.netCash, currency)}
           </span>
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground">Total comp</span>
           <span className="tabular-nums font-medium">
-            {formatCurrency(calculation.totalCompAnnual, scenario.state.currency)}
+            {formatCurrency(takeHome.totalComp, currency)}
           </span>
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground">Gross</span>
-          <span className="tabular-nums font-medium">
-            {formatCurrency(calculation.grossBaseAnnual, scenario.state.currency)}
+          <span
+            className="tabular-nums font-medium"
+            data-testid="compare-gross"
+          >
+            {formatCurrency(takeHome.grossInHomeCurrency, currency)}
           </span>
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground">Effective hourly</span>
           <span className="tabular-nums font-medium">
-            {formatCurrency(effectiveHourly, scenario.state.currency)}
+            {formatCurrency(takeHome.effectiveHourly, currency)}
             /hr
           </span>
         </div>
@@ -80,7 +99,7 @@ function ScenarioCard({
           <div className="flex justify-between">
             <span className="text-muted-foreground">Tax rate</span>
             <span className="tabular-nums font-medium">
-              {(calculation.taxBreakdown.effectiveRate * 100).toFixed(1)}%
+              {(takeHome.taxBreakdown.effectiveRate * 100).toFixed(1)}%
             </span>
           </div>
         )}
@@ -97,6 +116,17 @@ function ScenarioCard({
 }
 
 export function CompareView({ scenarios }: CompareViewProps) {
+  /* One rate lookup for the whole view rather than one per card. */
+  const { convertCurrency, usingFallbackRates } = useExchangeRate();
+  const anyConverted = scenarios.some(
+    (s) =>
+      calculateTakeHome(
+        s.state,
+        calculateCompensation(s.state),
+        convertCurrency,
+      ).currenciesDiffer,
+  );
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -104,17 +134,37 @@ export function CompareView({ scenarios }: CompareViewProps) {
         <h2 className="text-lg font-medium text-muted-foreground">
           Comparing {scenarios.length} scenarios
         </h2>
+        {anyConverted && usingFallbackRates && (
+          <p
+            role="status"
+            data-testid="fallback-rates-notice"
+            className="mt-1 text-xs text-muted-foreground"
+          >
+            Live exchange rates could not be loaded. Using approximate rates, so
+            converted amounts are rough.
+          </p>
+        )}
       </div>
 
       {/* Comparison Grid */}
+      {/* Up to four across on a wide screen, as before; fewer on narrow
+          ones, where four columns would push the page wider than the
+          viewport. */}
       <div
-        className="grid gap-4"
-        style={{
-          gridTemplateColumns: `repeat(${Math.min(scenarios.length, 4)}, 1fr)`,
-        }}
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:[grid-template-columns:repeat(var(--compare-cols),minmax(0,1fr))]"
+        style={
+          {
+            "--compare-cols": Math.min(scenarios.length, 4),
+          } as React.CSSProperties
+        }
       >
         {scenarios.map((scenario, index) => (
-          <ScenarioCard key={scenario.id} scenario={scenario} index={index} />
+          <ScenarioCard
+            key={scenario.id}
+            scenario={scenario}
+            index={index}
+            convert={convertCurrency}
+          />
         ))}
       </div>
     </div>

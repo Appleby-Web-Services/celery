@@ -48,6 +48,9 @@ export function useExchangeRate() {
   >({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /* True when the live fetch failed and the hard-coded approximations above
+     are standing in. The UI says so rather than presenting them as live. */
+  const [usingFallbackRates, setUsingFallbackRates] = useState(false);
 
   const fetchRates = useCallback(async (force = false) => {
     // Check cache first
@@ -58,6 +61,7 @@ export function useExchangeRate() {
           const { rates, fetchedAt }: CachedRates = JSON.parse(cached);
           if (Date.now() - fetchedAt < CACHE_TTL) {
             setExchangeRates(rates);
+            setUsingFallbackRates(false);
             return rates;
           }
         }
@@ -121,6 +125,7 @@ export function useExchangeRate() {
       localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
 
       setExchangeRates(rates);
+      setUsingFallbackRates(false);
       return rates;
     } catch (e) {
       const errorMessage = e instanceof Error ? e.message : "Unknown error";
@@ -132,6 +137,7 @@ export function useExchangeRate() {
         timestamp: Date.now(),
       };
       setExchangeRates(fallbackRates);
+      setUsingFallbackRates(true);
       return fallbackRates;
     } finally {
       setLoading(false);
@@ -269,6 +275,7 @@ export function useExchangeRate() {
     historicalData,
     loading,
     error,
+    usingFallbackRates,
     fetchRates,
     fetchHistorical,
     convertCurrency,
