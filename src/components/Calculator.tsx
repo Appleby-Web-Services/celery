@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { ChevronRight, HelpCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,14 +22,15 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { AnimatedNumber } from "./AnimatedNumber";
+import { PayStub } from "./PayStub";
+import { Segmented } from "@/components/ui/segmented";
 import { getCountry } from "@/data/holidays-2026";
-import { DATA_YEAR } from "@/data/tax-brackets-2026";
 import { useCalculation } from "@/hooks/useCalculation";
 import { useExchangeRate } from "@/hooks/useExchangeRate";
-import { formatCurrency, formatPercent } from "@/lib/calculate";
+import { formatCurrency } from "@/lib/calculate";
 import { calculateTakeHome } from "@/lib/compensation";
-import type { CalculatorState, Currency, EmploymentType } from "@/types";
+import { buildStub } from "@/lib/stub";
+import type { CalculatorState, Currency } from "@/types";
 import { isSelfEmployedFromType } from "@/types";
 
 const CURRENCIES: { value: Currency; label: string; symbol: string }[] = [
@@ -55,29 +56,6 @@ const CURRENCIES: { value: Currency; label: string; symbol: string }[] = [
   { value: "ZAR", label: "ZAR", symbol: "R" },
 ];
 
-const CURRENCY_FLAGS: Record<Currency, string> = {
-  USD: "🇺🇸",
-  CAD: "🇨🇦",
-  EUR: "🇪🇺",
-  GBP: "🇬🇧",
-  AUD: "🇦🇺",
-  NZD: "🇳🇿",
-  CHF: "🇨🇭",
-  JPY: "🇯🇵",
-  INR: "🇮🇳",
-  BRL: "🇧🇷",
-  MXN: "🇲🇽",
-  SGD: "🇸🇬",
-  HKD: "🇭🇰",
-  SEK: "🇸🇪",
-  NOK: "🇳🇴",
-  DKK: "🇩🇰",
-  PLN: "🇵🇱",
-  CZK: "🇨🇿",
-  ILS: "🇮🇱",
-  ZAR: "🇿🇦",
-};
-
 const MARGIN_PRESETS = [
   { label: "Wise", value: 0.5 },
   { label: "Bank", value: 2.5 },
@@ -95,31 +73,37 @@ const EQUITY_MODE_OPTIONS = [
   { value: "vesting", label: "Grant + vesting" },
 ] as const;
 
-const EMPLOYMENT_TYPES: {
-  value: EmploymentType;
+/* "Employee" covers both the hourly and the salaried employee types; the
+   Hourly/Salary control beside the rate picks between them. */
+type EmploymentChoice =
+  "contractor-hourly" | "contractor-retainer" | "employee";
+
+const EMPLOYMENT_CHOICES: {
+  value: EmploymentChoice;
   label: string;
-  shortLabel: string;
-  tooltip: string;
+  note: string;
 }[] = [
   {
     value: "contractor-hourly",
-    label: "Contractor (hourly)",
-    shortLabel: "Contractor",
-    tooltip: "Self-employed, bill by the hour",
+    label: "Contractor",
+    note: "Self-employed, billing by the hour. You pay both halves of payroll tax.",
   },
   {
     value: "contractor-retainer",
-    label: "Contractor (retainer)",
-    shortLabel: "Retainer",
-    tooltip: "Fixed monthly fee",
+    label: "Retainer",
+    note: "Self-employed on a fixed monthly fee.",
   },
   {
-    value: "employee-hourly",
+    value: "employee",
     label: "Employee",
-    shortLabel: "Employee",
-    tooltip: "W-2/T4 employee",
+    note: "On payroll (W-2 or T4). Your employer pays its half.",
   },
 ];
+
+const PAY_BASIS = [
+  { value: "hourly", label: "Hourly" },
+  { value: "salary", label: "Salary" },
+] as const;
 
 interface CalculatorProps {
   state: CalculatorState;
@@ -130,7 +114,6 @@ interface CalculatorProps {
 
 export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
   const [openSection, setOpenSection] = useState<string | null>(null);
-  const [showTaxBreakdown, setShowTaxBreakdown] = useState(false);
 
   const calculation = useCalculation(state);
   const { convertCurrency, usingFallbackRates } = useExchangeRate();
@@ -147,26 +130,31 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
     state.employmentType === "employee-salary";
   const employeeSalaryMode = state.calculationMode === "salaryToHourly";
 
-  const handleEmploymentTypeChange = useCallback(
-    (employmentType: EmploymentType) => {
-      const isSelfEmployed = isSelfEmployedFromType(employmentType);
-      let calculationMode = state.calculationMode;
-      // When switching to employee, keep current calc mode if already employee
-      if (employmentType === "employee-hourly" && !isEmployee) {
-        calculationMode = "hourlyToSalary";
-      } else if (
-        employmentType === "contractor-hourly" ||
-        employmentType === "contractor-retainer"
-      ) {
-        calculationMode = "hourlyToSalary";
+  const employmentChoice: EmploymentChoice = isEmployee
+    ? "employee"
+    : state.employmentType === "contractor-retainer"
+      ? "contractor-retainer"
+      : "contractor-hourly";
+
+  const handleEmploymentChoice = useCallback(
+    (choice: EmploymentChoice) => {
+      if (choice === "employee") {
+        // Already an employee: keep whichever of hourly/salary is showing
+        if (isEmployee) return;
+        updateState({
+          employmentType: "employee-hourly",
+          isSelfEmployed: isSelfEmployedFromType("employee-hourly"),
+          calculationMode: "hourlyToSalary",
+        });
+        return;
       }
       updateState({
-        employmentType,
-        isSelfEmployed,
-        calculationMode,
+        employmentType: choice,
+        isSelfEmployed: isSelfEmployedFromType(choice),
+        calculationMode: "hourlyToSalary",
       });
     },
-    [state.calculationMode, isEmployee, updateState],
+    [isEmployee, updateState],
   );
 
   const toggleSection = (section: string) => {
@@ -179,103 +167,63 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
     () => calculateTakeHome(state, calculation, convertCurrency),
     [state, calculation, convertCurrency],
   );
-  const {
-    homeCurrency,
-    currenciesDiffer,
-    grossInHomeCurrency,
-    taxBreakdown: effectiveTaxBreakdown,
-    federalBrackets: effectiveFederalBrackets,
-    provincialStateBrackets: effectiveProvincialBrackets,
-    netBaseInHomeCurrency,
-    netBaseInJobCurrency,
-    extrasTaxInHomeCurrency,
-    conversionFeeAmount,
-  } = takeHome;
-  const shouldShowConversion = currenciesDiffer;
+  const { homeCurrency, currenciesDiffer } = takeHome;
 
-  // Period breakdowns (use home currency net for accurate after-tax amounts)
-  const netForBreakdown = currenciesDiffer
-    ? netBaseInHomeCurrency
-    : calculation.netBaseAnnual;
-  const monthly = netForBreakdown / 12;
-  const biweekly = netForBreakdown / 26;
-  const weekly = netForBreakdown / 52;
-  const billableDays =
-    state.hoursPerDay > 0 ? calculation.billableHours / state.hoursPerDay : 0;
-  const daily = billableDays > 0 ? netForBreakdown / billableDays : 0;
+  const stub = useMemo(
+    () => buildStub(state, calculation, takeHome, convertCurrency),
+    [state, calculation, takeHome, convertCurrency],
+  );
 
-  const hasExtras =
-    calculation.extrasCashTaxable +
-      calculation.extrasCashNonTaxable +
-      calculation.extrasNonCash >
-    0;
+  const hasExtras = stub.totals.length > 0;
 
-  const signOnAnnualized =
-    state.signOnBonus / Math.max(1, state.signOnYears || 1);
+  /* On a phone the stub sits below every input, so a slim bar keeps the
+     take-home in view until the stub itself scrolls onto the screen. */
+  const stubRef = useRef<HTMLDivElement>(null);
+  const [stubInView, setStubInView] = useState(true);
+  useEffect(() => {
+    const el = stubRef.current?.querySelector('[data-testid="result-net"]');
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setStubInView(entry?.isIntersecting ?? true),
+      { rootMargin: "0px 0px -64px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
-  // Convert extras to home currency for display in results column
-  const convertExtra = (amount: number) =>
-    currenciesDiffer
-      ? convertCurrency(amount, state.currency, homeCurrency)
-      : amount;
-  const extrasCurrency = homeCurrency;
+  const rateSymbol = formatCurrency(0, state.currency, {
+    showCode: false,
+  }).replace("0", "");
 
   // Work schedule summary
   const hoursPerWeek = state.hoursPerDay * state.daysPerWeek;
   const hoursPerMonth = Math.round(calculation.billableHours / 12);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-6 lg:gap-8">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_420px] gap-6 lg:gap-8">
       {/* Left Column - Inputs */}
       <div className="space-y-4 lg:space-y-6">
-        {/* Employment Type */}
-        <div className="space-y-3">
+        {/* Employment type */}
+        <div className="space-y-2">
           <Label id="calc-employment-type" className="text-sm font-medium">
             Employment type
           </Label>
-          <div
-            role="group"
-            aria-labelledby="calc-employment-type"
-            className="flex flex-wrap gap-2"
-          >
-            {EMPLOYMENT_TYPES.map((type) => {
-              /* "Employee" covers both the hourly and the salaried employee
-                 types; the Hourly/Salary toggle below picks between them. */
-              const isSelected =
-                state.employmentType === type.value ||
-                (type.value === "employee-hourly" && isEmployee);
-              return (
-                <TooltipProvider key={type.value}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        onClick={() => handleEmploymentTypeChange(type.value)}
-                        aria-pressed={isSelected}
-                        className={`
-                          px-3 py-2 text-sm rounded-lg border transition-all
-                          ${
-                            isSelected
-                              ? "bg-primary text-primary-foreground border-primary"
-                              : "bg-card hover:bg-muted border-border"
-                          }
-                        `}
-                      >
-                        {type.shortLabel}
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom">
-                      <p>{type.tooltip}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              );
-            })}
+          <div>
+            <Segmented
+              labelledBy="calc-employment-type"
+              options={EMPLOYMENT_CHOICES}
+              value={employmentChoice}
+              onChange={handleEmploymentChoice}
+            />
           </div>
+          <p className="text-xs text-muted-foreground">
+            {EMPLOYMENT_CHOICES.find((c) => c.value === employmentChoice)?.note}
+          </p>
         </div>
 
         {/* Rate Input */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex min-h-8 items-center gap-4">
             <Label htmlFor="calc-rate" className="text-sm font-medium">
               {state.employmentType === "contractor-retainer"
                 ? "Monthly retainer"
@@ -284,46 +232,34 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                   : "Hourly rate"}
             </Label>
             {isEmployee && (
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <button
-                  onClick={() =>
-                    updateState({
-                      employmentType: "employee-hourly",
-                      calculationMode: "hourlyToSalary",
-                    })
-                  }
-                  aria-pressed={!employeeSalaryMode}
-                  className={`px-2 py-0.5 rounded transition-colors ${
-                    !employeeSalaryMode
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-muted"
-                  }`}
-                >
-                  Hourly
-                </button>
-                <button
-                  onClick={() =>
-                    updateState({
-                      employmentType: "employee-salary",
-                      calculationMode: "salaryToHourly",
-                    })
-                  }
-                  aria-pressed={employeeSalaryMode}
-                  className={`px-2 py-0.5 rounded transition-colors ${
-                    employeeSalaryMode
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-muted"
-                  }`}
-                >
-                  Salary
-                </button>
-              </div>
+              <Segmented
+                size="sm"
+                label="Paid by"
+                options={PAY_BASIS}
+                value={employeeSalaryMode ? "salary" : "hourly"}
+                onChange={(basis) =>
+                  updateState(
+                    basis === "salary"
+                      ? {
+                          employmentType: "employee-salary",
+                          calculationMode: "salaryToHourly",
+                        }
+                      : {
+                          employmentType: "employee-hourly",
+                          calculationMode: "hourlyToSalary",
+                        },
+                  )
+                }
+              />
             )}
           </div>
           <div className="flex gap-2">
-            <div className="relative w-32">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                $
+            <div className="relative w-44">
+              <span
+                aria-hidden="true"
+                className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-lg text-muted-foreground"
+              >
+                {rateSymbol}
               </span>
               <Input
                 id="calc-rate"
@@ -361,23 +297,24 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                     }
                   }
                 }}
-                className="pl-7 h-10 text-base tabular-nums"
+                style={{ paddingLeft: `${rateSymbol.length + 1.4}ch` }}
+                className="h-12 bg-paper text-xl font-semibold tabular-nums md:text-xl"
               />
             </div>
             <Select
               value={state.currency}
               onValueChange={(v) => updateState({ currency: v as Currency })}
             >
-              <SelectTrigger className="w-28 h-10" aria-label="Pay currency">
-                <SelectValue>
-                  <span className="mr-1">{CURRENCY_FLAGS[state.currency]}</span>
-                  <span>{state.currency}</span>
-                </SelectValue>
+              <SelectTrigger
+                className="w-24 bg-paper font-mono data-[size=default]:h-12"
+                aria-label="Pay currency"
+              >
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {CURRENCIES.map((c) => (
                   <SelectItem key={c.value} value={c.value}>
-                    {CURRENCY_FLAGS[c.value]} {c.label}
+                    {c.label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -386,22 +323,22 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
         </div>
 
         {/* Collapsible Settings */}
-        <div className="space-y-1 rounded-lg border bg-card overflow-hidden">
+        <div className="border-y border-rule">
           {/* Schedule Settings */}
           <Collapsible
             open={openSection === "schedule"}
             onOpenChange={() => toggleSection("schedule")}
           >
-            <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-3 lg:px-5 lg:py-3.5 hover:bg-muted/50 transition-colors">
-              <div className="flex items-center gap-2">
+            <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 py-3.5 text-left hover:text-primary">
+              <div className="flex flex-col gap-x-3 gap-y-0.5 sm:flex-row sm:items-baseline">
                 <span className="text-sm font-medium">Work schedule</span>
                 {openSection !== "schedule" && (
                   <span className="text-xs text-muted-foreground tabular-nums">
                     {state.employmentType === "contractor-retainer"
                       ? `${state.expectedHoursMin}–${state.expectedHoursMax} hrs/mo`
                       : state.useFixedMonthlyHours
-                        ? `${state.fixedMonthlyHours || 160} hrs/mo · ${calculation.billableHours.toLocaleString()} hrs/yr`
-                        : `${hoursPerWeek} hrs/wk · ${hoursPerMonth} hrs/mo · ${calculation.billableHours.toLocaleString()} hrs/yr`}
+                        ? `${state.fixedMonthlyHours || 160} hrs/mo, ${calculation.billableHours.toLocaleString()} hrs/yr`
+                        : `${hoursPerWeek} hrs/wk, ${hoursPerMonth} hrs/mo, ${calculation.billableHours.toLocaleString()} hrs/yr`}
                   </span>
                 )}
               </div>
@@ -409,7 +346,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                 className={`h-4 w-4 text-muted-foreground transition-transform ${openSection === "schedule" ? "rotate-90" : ""}`}
               />
             </CollapsibleTrigger>
-            <CollapsibleContent className="px-4 pb-4 lg:px-5 lg:pb-5 space-y-4 lg:space-y-5">
+            <CollapsibleContent className="space-y-4 pb-5 lg:space-y-5">
               {state.employmentType === "contractor-retainer" ? (
                 /* Retainer: just expected hours range */
                 <div className="space-y-3">
@@ -646,173 +583,13 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
             </CollapsibleContent>
           </Collapsible>
 
-          {/* Tax Settings - hidden for OTHER country */}
-          {state.country !== "OTHER" && (
-            <Collapsible
-              open={openSection === "tax"}
-              onOpenChange={() => toggleSection("tax")}
-            >
-              {/* The help button sits beside the trigger, not inside it: a
-                  button nested in a button is unreachable by keyboard and
-                  screen reader. The trailing trigger repeats the first for
-                  pointer users only, so the whole row stays clickable. */}
-              <div className="flex items-center gap-2 w-full hover:bg-muted/50 transition-colors border-t">
-                <CollapsibleTrigger className="pl-4 py-3 lg:pl-5 lg:py-3.5 text-sm font-medium">
-                  Taxes
-                </CollapsibleTrigger>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger aria-label="About the tax estimate">
-                      <HelpCircle className="h-3.5 w-3.5 text-muted-foreground" />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p className="max-w-xs">
-                        Uses {DATA_YEAR} federal brackets and payroll rates.
-                        Regional taxes are approximate.
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-                <CollapsibleTrigger
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  className="flex flex-1 items-center justify-between pr-4 py-3 lg:pr-5 lg:py-3.5"
-                >
-                  <span className="text-xs text-muted-foreground">
-                    {formatPercent(effectiveTaxBreakdown.effectiveRate)}
-                  </span>
-                  <ChevronRight
-                    className={`h-4 w-4 text-muted-foreground transition-transform ${openSection === "tax" ? "rotate-90" : ""}`}
-                  />
-                </CollapsibleTrigger>
-              </div>
-              <CollapsibleContent className="px-4 pb-4 lg:px-5 lg:pb-5 space-y-3 lg:space-y-4">
-                <div className="space-y-3 lg:space-y-4 text-sm">
-                  {/* Federal brackets */}
-                  <div>
-                    <div className="flex justify-between mb-1">
-                      <span className="text-muted-foreground font-medium">
-                        Federal
-                      </span>
-                      <span className="tabular-nums">
-                        {formatCurrency(
-                          effectiveTaxBreakdown.federal,
-                          state.currency,
-                          { showCode: false },
-                        )}
-                      </span>
-                    </div>
-                    <div className="pl-2 space-y-0.5 text-xs">
-                      {effectiveFederalBrackets.map((b, i) => (
-                        <div
-                          key={i}
-                          className="flex justify-between text-muted-foreground"
-                        >
-                          <span>{(b.rate * 100).toFixed(0)}%</span>
-                          <span className="tabular-nums">
-                            {formatCurrency(b.taxAmount, state.currency, {
-                              showCode: false,
-                            })}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Provincial/State brackets */}
-                  <div>
-                    <div className="flex justify-between mb-1">
-                      <span className="text-muted-foreground font-medium">
-                        {state.country === "CA" ? "Provincial" : "State"}
-                      </span>
-                      <span className="tabular-nums">
-                        {formatCurrency(
-                          effectiveTaxBreakdown.provincialState,
-                          state.currency,
-                          { showCode: false },
-                        )}
-                      </span>
-                    </div>
-                    {effectiveProvincialBrackets.length > 0 ? (
-                      <div className="pl-2 space-y-0.5 text-xs">
-                        {effectiveProvincialBrackets.map((b, i) => (
-                          <div
-                            key={i}
-                            className="flex justify-between text-muted-foreground"
-                          >
-                            <span>{(b.rate * 100).toFixed(1)}%</span>
-                            <span className="tabular-nums">
-                              {formatCurrency(b.taxAmount, state.currency, {
-                                showCode: false,
-                              })}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="pl-2 text-xs text-muted-foreground">
-                        No state income tax
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Self-employment */}
-                  {state.isSelfEmployed && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground font-medium">
-                        {state.country === "CA" ? "CPP" : "Self-Emp"}
-                      </span>
-                      <span className="tabular-nums">
-                        {formatCurrency(
-                          effectiveTaxBreakdown.selfEmployment,
-                          state.currency,
-                          { showCode: false },
-                        )}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Payroll */}
-                  {!state.isSelfEmployed && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground font-medium">
-                        {state.country === "CA"
-                          ? "Payroll (CPP/EI)"
-                          : "Payroll (FICA)"}
-                      </span>
-                      <span className="tabular-nums">
-                        {formatCurrency(
-                          effectiveTaxBreakdown.payroll,
-                          state.currency,
-                          { showCode: false },
-                        )}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Total */}
-                  <div className="flex justify-between font-medium pt-2 border-t">
-                    <span>Total tax</span>
-                    <span className="tabular-nums">
-                      {formatCurrency(
-                        effectiveTaxBreakdown.total,
-                        state.currency,
-                        { showCode: false },
-                      )}
-                    </span>
-                  </div>
-                </div>
-              </CollapsibleContent>
-            </Collapsible>
-          )}
-
           {/* Extras */}
           <Collapsible
             open={openSection === "extras"}
             onOpenChange={() => toggleSection("extras")}
           >
-            <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-3 lg:px-5 lg:py-3.5 hover:bg-muted/50 transition-colors border-t">
-              <div className="flex items-center gap-2">
+            <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 border-t border-rule py-3.5 text-left hover:text-primary">
+              <div className="flex flex-col gap-x-3 gap-y-0.5 sm:flex-row sm:items-baseline">
                 <span className="text-sm font-medium">Extras</span>
                 {openSection !== "extras" && hasExtras && (
                   <span className="text-xs text-muted-foreground tabular-nums">
@@ -829,7 +606,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                         `${formatCurrency(calculation.equityAnnualized, state.currency, { showCode: false })} equity`,
                     ]
                       .filter(Boolean)
-                      .join(" · ")}
+                      .join(", ")}
                   </span>
                 )}
               </div>
@@ -837,7 +614,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                 className={`h-4 w-4 text-muted-foreground transition-transform ${openSection === "extras" ? "rotate-90" : ""}`}
               />
             </CollapsibleTrigger>
-            <CollapsibleContent className="px-4 pb-4 lg:px-5 lg:pb-5 space-y-4 lg:space-y-5">
+            <CollapsibleContent className="space-y-4 pb-5 lg:space-y-5">
               <div className="space-y-4 lg:space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
@@ -1216,14 +993,14 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
               open={openSection === "currency"}
               onOpenChange={() => toggleSection("currency")}
             >
-              <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-3 lg:px-5 lg:py-3.5 hover:bg-muted/50 transition-colors border-t">
-                <div className="flex items-center gap-2">
+              <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 border-t border-rule py-3.5 text-left hover:text-primary">
+                <div className="flex flex-col gap-x-3 gap-y-0.5 sm:flex-row sm:items-baseline">
                   <span className="text-sm font-medium">
                     Currency conversion
                   </span>
                   {openSection !== "currency" && (
                     <span className="text-xs text-muted-foreground tabular-nums">
-                      {state.currency} → {homeCurrency} · {state.traderMargin}%
+                      {state.currency} to {homeCurrency}, {state.traderMargin}%
                       fee
                     </span>
                   )}
@@ -1232,9 +1009,9 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                   className={`h-4 w-4 text-muted-foreground transition-transform ${openSection === "currency" ? "rotate-90" : ""}`}
                 />
               </CollapsibleTrigger>
-              <CollapsibleContent className="px-4 pb-4 lg:px-5 lg:pb-5 space-y-4 lg:space-y-5">
+              <CollapsibleContent className="space-y-4 pb-5 lg:space-y-5">
                 <p className="text-xs text-muted-foreground">
-                  Converting {state.currency} → {homeCurrency}
+                  Converting {state.currency} to {homeCurrency}
                 </p>
                 <div className="space-y-2">
                   <div className="flex items-center gap-1">
@@ -1299,443 +1076,41 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
         </div>
       </div>
 
-      {/* Right Column - Results */}
-      <div className="lg:sticky lg:top-4 lg:self-start">
-        <div className="rounded-xl border bg-card p-4 sm:p-5 lg:p-6 space-y-4 lg:space-y-5">
-          {/* Gross section */}
-          <div data-testid="result-gross">
-            <div className="text-sm text-muted-foreground mb-1">
-              Gross (before tax)
-            </div>
-            {shouldShowConversion ? (
-              <>
-                {/* Job currency first (smaller) */}
-                <div className="text-lg tabular-nums text-muted-foreground">
-                  <span className="mr-1">{CURRENCY_FLAGS[state.currency]}</span>
-                  <AnimatedNumber
-                    value={calculation.grossBaseAnnual}
-                    formatter={(v) => formatCurrency(v, state.currency)}
-                  />
-                  <span className="text-sm font-normal ml-1">/year</span>
-                </div>
-                {/* Arrow + Home currency (larger, green) */}
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-muted-foreground">→</span>
-                  <span className="text-3xl font-bold tabular-nums text-primary">
-                    {CURRENCY_FLAGS[homeCurrency]}{" "}
-                    <AnimatedNumber
-                      value={grossInHomeCurrency}
-                      formatter={(v) => formatCurrency(v, homeCurrency)}
-                    />
-                  </span>
-                </div>
-                {usingFallbackRates && (
-                  <p
-                    role="status"
-                    data-testid="fallback-rates-notice"
-                    className="mt-1 text-xs text-muted-foreground"
-                  >
-                    Live exchange rates could not be loaded. Using approximate
-                    rates, so converted amounts are rough.
-                  </p>
-                )}
-              </>
-            ) : (
-              <div className="text-3xl font-bold tabular-nums text-primary">
-                <span className="mr-1.5">{CURRENCY_FLAGS[state.currency]}</span>
-                <AnimatedNumber
-                  value={calculation.grossBaseAnnual}
-                  formatter={(v) => formatCurrency(v, state.currency)}
-                />
-                <span className="text-sm text-muted-foreground font-normal ml-1">
-                  /year
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Deductions section - hidden for OTHER country */}
-          {state.country !== "OTHER" && (
-            <div className="py-3 px-4 bg-muted/30 rounded-lg space-y-1.5">
-              <div className="space-y-2">
-                <div className="flex items-center gap-1 text-sm hover:bg-muted/50 -mx-2 px-2 rounded transition-colors">
-                  <button
-                    onClick={() => setShowTaxBreakdown(!showTaxBreakdown)}
-                    aria-expanded={showTaxBreakdown}
-                    className="text-muted-foreground flex items-center gap-1 py-1"
-                  >
-                    <ChevronRight
-                      className={`h-3 w-3 transition-transform ${showTaxBreakdown ? "rotate-90" : ""}`}
-                    />
-                    Taxes ({formatPercent(effectiveTaxBreakdown.effectiveRate)})
-                  </button>
-                  <TooltipProvider>
-                    <Tooltip>
-                      {/* 24px hit area around a 12px icon; the negative
-                          margin keeps the icon where it was. */}
-                      <TooltipTrigger
-                        aria-label="About the tax estimate"
-                        className="-mx-1.5 inline-flex size-6 shrink-0 items-center justify-center"
-                      >
-                        <HelpCircle className="h-3 w-3 text-muted-foreground" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="max-w-xs">
-                          {DATA_YEAR} federal brackets and payroll rates.
-                          Regional taxes are approximate.
-                        </p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                  {/* Pointer-only repeat of the toggle so the amount is
-                      clickable too; keyboard users have the button above. */}
-                  <button
-                    onClick={() => setShowTaxBreakdown(!showTaxBreakdown)}
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    className="flex-1 py-1 text-right tabular-nums text-destructive"
-                  >
-                    −{formatCurrency(effectiveTaxBreakdown.total, homeCurrency)}
-                  </button>
-                </div>
-
-                {/* Tax bracket breakdown */}
-                {showTaxBreakdown && (
-                  <div className="pl-4 space-y-2 text-xs border-l-2 border-border/50 ml-1">
-                    {/* Federal brackets */}
-                    {effectiveFederalBrackets.length > 0 && (
-                      <div className="space-y-1">
-                        <div className="text-muted-foreground font-medium">
-                          Federal
-                        </div>
-                        {effectiveFederalBrackets.map((bracket, i) => (
-                          <div
-                            key={i}
-                            className="flex justify-between text-muted-foreground"
-                          >
-                            <span>
-                              {formatPercent(bracket.rate)} on{" "}
-                              {formatCurrency(
-                                bracket.taxableAmount,
-                                state.currency,
-                                { showCode: false },
-                              )}
-                            </span>
-                            <span className="tabular-nums">
-                              {formatCurrency(
-                                bracket.taxAmount,
-                                state.currency,
-                                {
-                                  showCode: false,
-                                },
-                              )}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Provincial/State brackets */}
-                    {effectiveProvincialBrackets.length > 0 && (
-                      <div className="space-y-1">
-                        <div className="text-muted-foreground font-medium">
-                          {state.country === "CA" ? "Provincial" : "State"}
-                        </div>
-                        {effectiveProvincialBrackets.map((bracket, i) => (
-                          <div
-                            key={i}
-                            className="flex justify-between text-muted-foreground"
-                          >
-                            <span>
-                              {formatPercent(bracket.rate)} on{" "}
-                              {formatCurrency(
-                                bracket.taxableAmount,
-                                state.currency,
-                                { showCode: false },
-                              )}
-                            </span>
-                            <span className="tabular-nums">
-                              {formatCurrency(
-                                bracket.taxAmount,
-                                state.currency,
-                                {
-                                  showCode: false,
-                                },
-                              )}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Self-employment tax */}
-                    {effectiveTaxBreakdown.selfEmployment > 0 && (
-                      <div className="flex justify-between text-muted-foreground">
-                        <span>Self-employment</span>
-                        <span className="tabular-nums">
-                          {formatCurrency(
-                            effectiveTaxBreakdown.selfEmployment,
-                            state.currency,
-                            { showCode: false },
-                          )}
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Payroll tax */}
-                    {effectiveTaxBreakdown.payroll > 0 && (
-                      <div className="flex justify-between text-muted-foreground">
-                        <span>
-                          {state.country === "CA"
-                            ? "Payroll (CPP/EI)"
-                            : "Payroll (FICA)"}
-                        </span>
-                        <span className="tabular-nums">
-                          {formatCurrency(
-                            effectiveTaxBreakdown.payroll,
-                            state.currency,
-                            { showCode: false },
-                          )}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-              {shouldShowConversion && state.traderMargin > 0 && (
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">
-                    Conversion fees ({state.traderMargin}%)
-                  </span>
-                  <span className="tabular-nums text-destructive">
-                    −{formatCurrency(conversionFeeAmount, state.currency)}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Take-home section */}
-          <div className="pt-4 border-t" data-testid="result-net">
-            <div className="flex items-center gap-1 mb-1">
-              <span className="text-sm text-muted-foreground">
-                Net cash (after tax)
-              </span>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger aria-label="About net cash">
-                    <HelpCircle className="h-3.5 w-3.5 text-muted-foreground" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p className="max-w-xs">
-                      After income and payroll taxes on base income. Extras are
-                      added below.
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </div>
-            {shouldShowConversion ? (
-              <>
-                {/* Job currency first (smaller) */}
-                <div className="text-lg tabular-nums text-muted-foreground">
-                  <span className="mr-1">{CURRENCY_FLAGS[state.currency]}</span>
-                  <AnimatedNumber
-                    value={netBaseInJobCurrency}
-                    formatter={(v) => formatCurrency(v, state.currency)}
-                  />
-                  <span className="text-sm font-normal ml-1">/year</span>
-                </div>
-                {/* Arrow + Home currency (larger, green) */}
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-muted-foreground">→</span>
-                  <span className="text-3xl font-bold tabular-nums text-primary">
-                    {CURRENCY_FLAGS[homeCurrency]}{" "}
-                    <AnimatedNumber
-                      value={netBaseInHomeCurrency}
-                      formatter={(v) => formatCurrency(v, homeCurrency)}
-                    />
-                  </span>
-                </div>
-              </>
-            ) : (
-              <div className="text-3xl font-bold tabular-nums text-primary">
-                <span className="mr-1.5">{CURRENCY_FLAGS[state.currency]}</span>
-                <AnimatedNumber
-                  value={netBaseInJobCurrency}
-                  formatter={(v) => formatCurrency(v, state.currency)}
-                />
-                <span className="text-sm text-muted-foreground font-normal ml-1">
-                  /year
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Totals + Extras */}
-          {hasExtras && (
-            <div className="pt-4 border-t space-y-2">
-              <div className="text-sm text-muted-foreground mb-2">Totals</div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Total cash</span>
-                <span className="tabular-nums font-medium">
-                  {formatCurrency(takeHome.netCash, extrasCurrency, {
-                    showCode: false,
-                  })}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">
-                  Total comp (incl. equity)
-                </span>
-                <span className="tabular-nums font-medium">
-                  {formatCurrency(takeHome.totalComp, extrasCurrency, {
-                    showCode: false,
-                  })}
-                </span>
-              </div>
-
-              <div className="pt-2 space-y-1 text-sm">
-                {state.annualBonus > 0 && (
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Bonus</span>
-                    <span className="tabular-nums">
-                      {formatCurrency(
-                        convertExtra(state.annualBonus),
-                        extrasCurrency,
-                        {
-                          showCode: false,
-                        },
-                      )}
-                    </span>
-                  </div>
-                )}
-                {state.signOnBonus > 0 && (
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Sign-on (annualized {state.signOnYears || 1}y)</span>
-                    <span className="tabular-nums">
-                      {formatCurrency(
-                        convertExtra(signOnAnnualized),
-                        extrasCurrency,
-                        {
-                          showCode: false,
-                        },
-                      )}
-                    </span>
-                  </div>
-                )}
-                {state.stipendAnnual > 0 && (
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Stipend</span>
-                    <span className="tabular-nums">
-                      {formatCurrency(
-                        convertExtra(state.stipendAnnual),
-                        extrasCurrency,
-                        {
-                          showCode: false,
-                        },
-                      )}
-                    </span>
-                  </div>
-                )}
-                {state.employerMatchAnnual > 0 && (
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Employer match</span>
-                    <span className="tabular-nums">
-                      {formatCurrency(
-                        convertExtra(state.employerMatchAnnual),
-                        extrasCurrency,
-                        {
-                          showCode: false,
-                        },
-                      )}
-                    </span>
-                  </div>
-                )}
-                {calculation.equityAnnualized > 0 && (
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Equity (annualized)</span>
-                    <span className="tabular-nums">
-                      {formatCurrency(
-                        convertExtra(calculation.equityAnnualized),
-                        extrasCurrency,
-                        {
-                          showCode: false,
-                        },
-                      )}
-                    </span>
-                  </div>
-                )}
-                {extrasTaxInHomeCurrency > 0 && (
-                  <div className="flex justify-between text-destructive">
-                    <span>Estimated tax on extras</span>
-                    <span className="tabular-nums">
-                      −
-                      {formatCurrency(extrasTaxInHomeCurrency, extrasCurrency, {
-                        showCode: false,
-                      })}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Period breakdown */}
-          <div className="pt-4 border-t space-y-2">
-            <div className="text-sm text-muted-foreground mb-2">Breakdown</div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2 lg:gap-y-3">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Monthly</span>
-                <span className="tabular-nums font-medium lg:text-base">
-                  {formatCurrency(monthly, homeCurrency, { showCode: false })}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Bi-weekly</span>
-                <span className="tabular-nums font-medium lg:text-base">
-                  {formatCurrency(biweekly, homeCurrency, {
-                    showCode: false,
-                  })}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Weekly</span>
-                <span className="tabular-nums font-medium lg:text-base">
-                  {formatCurrency(weekly, homeCurrency, { showCode: false })}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Daily</span>
-                <span className="tabular-nums font-medium lg:text-base">
-                  {formatCurrency(daily, homeCurrency, { showCode: false })}
-                </span>
-              </div>
-              {state.employmentType === "contractor-retainer" && (
-                <div className="flex justify-between col-span-2">
-                  <span className="text-muted-foreground">
-                    Effective hourly range
-                  </span>
-                  <span className="tabular-nums font-medium">
-                    {formatCurrency(
-                      calculation.effectiveHourlyMin,
-                      state.currency,
-                      { showCode: false },
-                    )}
-                    {" – "}
-                    {formatCurrency(
-                      calculation.effectiveHourlyMax,
-                      state.currency,
-                      { showCode: false },
-                    )}
-                    /hr
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+      {/* Right column: the result */}
+      <div ref={stubRef} className="lg:sticky lg:top-4 lg:self-start">
+        <PayStub stub={stub} usingFallbackRates={usingFallbackRates} />
       </div>
+
+      {/* Phones only: take-home, pinned to the bottom until the stub shows */}
+      {!stubInView && (
+        <button
+          type="button"
+          data-testid="sticky-net"
+          onClick={() =>
+            stubRef.current?.scrollIntoView({
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                .matches
+                ? "auto"
+                : "smooth",
+              block: "start",
+            })
+          }
+          className="ph-no-capture fixed inset-x-0 bottom-0 z-40 flex items-baseline justify-between gap-3 border-t border-foreground bg-paper px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] text-left lg:hidden"
+        >
+          <span className="text-sm font-medium">
+            Take-home
+            <span className="sr-only">. Jump to the pay stub.</span>
+          </span>
+          <span className="flex items-baseline gap-2">
+            <span className="font-mono text-xl font-bold text-primary">
+              {formatCurrency(stub.net, homeCurrency, { showCode: false })}
+            </span>
+            <span className="font-mono text-xs text-muted-foreground">
+              {homeCurrency} /year
+            </span>
+          </span>
+        </button>
+      )}
     </div>
   );
 }
