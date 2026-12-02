@@ -8,7 +8,7 @@ import type {
 import { DEFAULT_STATE } from "@/types";
 
 const STORAGE_KEY = "celery-scenarios";
-const MAX_SCENARIOS = 10;
+export const MAX_SCENARIOS = 10;
 
 // Generate a simple unique ID
 function generateId(): string {
@@ -347,12 +347,18 @@ export function useScenarios(freshDefaults?: () => Partial<CalculatorState>) {
     );
   }, []);
 
+  /* Returns the new scenario's id, or null at the cap. It used to hand back
+     (and activate) an id even when the list was full and the scenario had
+     been dropped, which left no scenario active at all. */
   const createScenario = useCallback(
-    (baseState?: CalculatorState): string => {
+    (baseState?: CalculatorState): string | null => {
+      if (scenarios.length >= MAX_SCENARIOS) return null;
+
       const now = Date.now();
       const newId = generateId();
 
       setScenarios((prev) => {
+        if (prev.length >= MAX_SCENARIOS) return prev;
         /* A new job is still taxed where the user lives, so it starts from
            the current location and currency rather than the app defaults. */
         const current = prev.find((s) => s.id === activeScenarioId) ?? prev[0];
@@ -362,25 +368,22 @@ export function useScenarios(freshDefaults?: () => Partial<CalculatorState>) {
             ...(current ? locationOf(current.state) : {}),
           },
         );
-        const newScenario: SavedScenario = {
-          id: newId,
-          name: getScenarioName(prev.length), // Use prev.length for accurate count
-          state,
-          createdAt: now,
-          updatedAt: now,
-        };
-
-        const updated = [...prev, newScenario];
-        if (updated.length > MAX_SCENARIOS) {
-          return updated.slice(0, MAX_SCENARIOS);
-        }
-        return updated;
+        return [
+          ...prev,
+          {
+            id: newId,
+            name: getScenarioName(prev.length),
+            state,
+            createdAt: now,
+            updatedAt: now,
+          },
+        ];
       });
 
       setActiveScenarioId(newId);
       return newId;
     },
-    [activeScenarioId],
+    [activeScenarioId, scenarios.length],
   );
 
   const getActiveScenario = useCallback((): SavedScenario | null => {
