@@ -195,6 +195,43 @@ function App() {
     return () => clearTimeout(t);
   }, []);
 
+  /* The tab strip scrolls sideways when the tabs outgrow it. Each edge fades
+     only while there is more to scroll to on that side, so a strip at rest
+     shows its first tab whole and a scrolled one never ends in half a
+     letter. */
+  const tabStripRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = tabStripRef.current;
+    if (!strip) return;
+    const update = () => {
+      const start = strip.scrollLeft > 1;
+      const end = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1;
+      const mask =
+        start || end
+          ? `linear-gradient(to right, transparent, #000 ${start ? 20 : 0}px, #000 calc(100% - ${end ? 20 : 0}px), transparent)`
+          : "";
+      strip.style.maskImage = mask;
+      strip.style.setProperty("-webkit-mask-image", mask);
+    };
+    update();
+    strip.addEventListener("scroll", update, { passive: true });
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    observer?.observe(strip);
+    return () => {
+      strip.removeEventListener("scroll", update);
+      observer?.disconnect();
+    };
+  }, [scenarios, activeScenarioId, editingTabId, viewMode, locationConfirmed]);
+
+  // The active tab is always scrolled into the visible part of the strip
+  useEffect(() => {
+    if (!activeScenarioId) return;
+    tabRefs.current
+      .get(activeScenarioId)
+      ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [activeScenarioId, scenarios.length]);
+
   // A rename that came from the keyboard hands focus back to its tab
   useEffect(() => {
     if (editingTabId || !focusTabRef.current) return;
@@ -516,7 +553,10 @@ function App() {
           <div className="flex flex-wrap items-center gap-x-1 border-b border-rule">
             {/* Scenario tabs. ph-no-capture: tab names can carry a rate, so
                 clicks here are not sent to analytics at all. */}
-            <div className="ph-no-capture -mb-px flex min-w-0 flex-1 items-center overflow-x-auto [mask-image:linear-gradient(to_right,#000_calc(100%-20px),transparent)] lg:flex-none lg:[mask-image:none]">
+            <div
+              ref={tabStripRef}
+              className="ph-no-capture -mb-px flex min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] lg:flex-[0_1_auto] [&::-webkit-scrollbar]:hidden"
+            >
               {scenarios.map((scenario, index) => {
                 const isActive =
                   scenario.id === activeScenarioId && viewMode === "calculator";
@@ -653,7 +693,9 @@ function App() {
                     aria-label={
                       currentState.country === "CA" ? "Province" : "State"
                     }
-                    className={`${NAV_SELECT} min-w-0 shrink`}
+                    /* A long name ("Newfoundland & Labrador" on a phone)
+                        ends in an ellipsis, not half a letter. */
+                    className={`${NAV_SELECT} min-w-0 shrink *:data-[slot=select-value]:block! *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate`}
                   >
                     <SelectValue />
                   </SelectTrigger>
