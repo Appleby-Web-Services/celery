@@ -96,12 +96,12 @@ test.describe("pay stub", () => {
     // The figure the share image quotes: $85/hr in California
     await expect(
       page.getByTestId("result-net").locator("[data-value]"),
-    ).toHaveAttribute("data-value", "$104,765 USD");
+    ).toHaveAttribute("data-value", "$108,277 USD");
     for (const line of [
       "Federal income tax",
       "California income tax",
       "Self-employment tax",
-      "Total tax, 37.9% of pay",
+      "Total tax, 35.8% of pay",
     ]) {
       await expect(stub.getByText(line)).toBeVisible();
     }
@@ -242,7 +242,7 @@ test.describe("phone (390px)", () => {
 
     const sticky = page.getByTestId("sticky-net");
     await expect(sticky).toBeVisible();
-    await expect(sticky).toContainText("$104,765");
+    await expect(sticky).toContainText("$108,277");
     await expect(sticky).toBeInViewport();
 
     await sticky.tap();

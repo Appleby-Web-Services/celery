@@ -104,14 +104,23 @@ export function calculateCompensation(
     state.region,
     grossAnnual,
     state.isSelfEmployed,
+    state.taxYear,
   );
 
   // Get detailed bracket breakdowns
-  const federalBrackets = getFederalBracketDetails(state.country, grossAnnual);
+  const federalBrackets = getFederalBracketDetails(
+    state.country,
+    state.region,
+    grossAnnual,
+    state.isSelfEmployed,
+    state.taxYear,
+  );
   const provincialStateBrackets = getProvincialStateBracketDetails(
     state.country,
     state.region,
     grossAnnual,
+    state.isSelfEmployed,
+    state.taxYear,
   );
 
   const netBaseAnnual = calcNetAnnual(grossAnnual, taxBreakdownBase.total);
@@ -160,6 +169,7 @@ export function calculateCompensation(
     state.region,
     grossTaxableAnnual,
     state.isSelfEmployed,
+    state.taxYear,
   );
   const extrasTax = Math.max(
     0,
@@ -265,11 +275,18 @@ export function calculateTakeHome(
         state.region,
         grossInHomeCurrency,
         state.isSelfEmployed,
+        state.taxYear,
       )
     : calculation.taxBreakdown;
 
   const federalBrackets = currenciesDiffer
-    ? getFederalBracketDetails(state.country, grossInHomeCurrency)
+    ? getFederalBracketDetails(
+        state.country,
+        state.region,
+        grossInHomeCurrency,
+        state.isSelfEmployed,
+        state.taxYear,
+      )
     : calculation.federalBrackets;
 
   const provincialStateBrackets = currenciesDiffer
@@ -277,6 +294,8 @@ export function calculateTakeHome(
         state.country,
         state.region,
         grossInHomeCurrency,
+        state.isSelfEmployed,
+        state.taxYear,
       )
     : calculation.provincialStateBrackets;
 
@@ -295,6 +314,7 @@ export function calculateTakeHome(
     state.region,
     toHome(calculation.grossTaxableAnnual),
     state.isSelfEmployed,
+    state.taxYear,
   );
 
   const netCash = currenciesDiffer

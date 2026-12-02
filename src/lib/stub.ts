@@ -1,13 +1,13 @@
 import type { CalculatorState, Currency, EmploymentType } from "@/types";
 import { getCountry, getRegion } from "@/data/holidays-2026";
-import { DATA_YEAR } from "@/data/tax-brackets-2026";
+import { approximateNote, resolveTaxYear } from "@/data/tax";
 import { formatCurrency, formatPercent } from "@/lib/calculate";
 import type {
   CalculationResult,
   ConvertCurrency,
   TakeHomeResult,
 } from "@/lib/compensation";
-import type { BracketDetail } from "@/lib/tax";
+import { hasRegionalIncomeTax, type BracketDetail } from "@/lib/tax";
 
 /*
   The pay stub as data.
@@ -41,7 +41,11 @@ export interface StubModel {
   /** What was entered: "$85/hr", "$165,000/yr", "$10,000/mo". */
   rate: string;
   place: string;
-  year: number;
+  /** The tax year the figures use; null where no tax is modelled. */
+  year: number | null;
+  /** Why this place's tax figures are approximate, or null when they are
+      verified against the official tables. */
+  approximate: string | null;
   payCurrency: Currency;
   homeCurrency: Currency;
   currenciesDiffer: boolean;
@@ -141,6 +145,9 @@ export function buildStub(
     getRegion(state.country, state.region)?.name ??
     (inCanada ? "Provincial" : "State");
 
+  const year = resolveTaxYear(state.country, state.region, state.taxYear);
+  const inQuebec = inCanada && state.region === "QC";
+
   const deductions: StubRow[] = [];
   const brackets: StubBracketGroup[] = [];
   if (taxed) {
@@ -150,19 +157,26 @@ export function buildStub(
     });
     deductions.push({
       label: `${regionName} income tax`,
-      amount:
-        takeHome.provincialStateBrackets.length > 0
-          ? minus(tax.provincialState, homeCurrency)
-          : "none",
+      amount: hasRegionalIncomeTax(state.country, state.region, state.taxYear)
+        ? minus(tax.provincialState, homeCurrency)
+        : "none",
     });
     deductions.push(
       state.isSelfEmployed
         ? {
-            label: inCanada ? "CPP, both halves" : "Self-employment tax",
+            label: inQuebec
+              ? "QPP, both halves, and QPIP"
+              : inCanada
+                ? "CPP, both halves"
+                : "Self-employment tax",
             amount: minus(tax.selfEmployment, homeCurrency),
           }
         : {
-            label: inCanada ? "CPP and EI" : "Social Security and Medicare",
+            label: inQuebec
+              ? "QPP, QPIP and EI"
+              : inCanada
+                ? "CPP and EI"
+                : "Social Security and Medicare",
             amount: minus(tax.payroll, homeCurrency),
           },
     );
@@ -170,14 +184,16 @@ export function buildStub(
     if (takeHome.federalBrackets.length > 0) {
       brackets.push({
         heading: inCanada
-          ? "Federal brackets, before the basic personal amount"
+          ? "Federal brackets, before credits"
           : "Federal brackets, after the standard deduction",
         rows: bracketRows(takeHome.federalBrackets, homeCurrency, 1),
       });
     }
     if (takeHome.provincialStateBrackets.length > 0) {
       brackets.push({
-        heading: `${regionName} brackets`,
+        heading: inCanada
+          ? `${regionName} brackets, before credits`
+          : `${regionName} brackets, after deductions`,
         rows: bracketRows(takeHome.provincialStateBrackets, homeCurrency, 2),
       });
     }
@@ -248,7 +264,10 @@ export function buildStub(
     kind: EMPLOYMENT_LABELS[state.employmentType],
     rate: rateLabel(state),
     place: placeLabel(state),
-    year: DATA_YEAR,
+    year,
+    approximate:
+      approximateNote(state.country, state.region, year, state.isSelfEmployed)
+        ?.reason ?? null,
     payCurrency: state.currency,
     homeCurrency,
     currenciesDiffer,

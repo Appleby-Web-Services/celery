@@ -39,8 +39,15 @@ describe("buildStub", () => {
     expect(stub.rate).toBe("$85/hr");
     expect(stub.place).toBe("California, United States");
     expect(Math.round(stub.gross)).toBe(168640);
-    expect(Math.round(stub.net)).toBe(104765);
-    expect(stub.totalTax?.label).toBe("Total tax, 37.9% of pay");
+    /* By hand, from the 2026 tables: self-employment tax is
+       168,640 x 92.35% x 15.3% = 23,828.07, half of it deducted.
+       Federal: 140,625.96 taxable, 17,966 + 34,925.96 x 24% = 26,348.23.
+       California: 150,825.96 taxable,
+       3,310.88 + 75,628.96 x 9.3% - 158 = 10,186.37.
+       168,640 - 60,362.67 = 108,277.33. */
+    expect(stub.year).toBe(2026);
+    expect(Math.round(stub.net)).toBe(108277);
+    expect(stub.totalTax?.label).toBe("Total tax, 35.8% of pay");
   });
 
   it("adds no arithmetic of its own: the lines are the calculation's", () => {
@@ -79,6 +86,47 @@ describe("buildStub", () => {
     );
   });
 
+  it("names Quebec's own plans", () => {
+    const quebec = { ...DEFAULT_STATE, region: "QC" };
+    expect(stubFor(quebec).stub.deductions.at(-1)?.label).toBe(
+      "QPP, both halves, and QPIP",
+    );
+    expect(
+      stubFor({
+        ...quebec,
+        employmentType: "employee-salary",
+        isSelfEmployed: false,
+      }).stub.deductions.at(-1)?.label,
+    ).toBe("QPP, QPIP and EI");
+  });
+
+  it("prints the latest tax year the place has, or the one asked for", () => {
+    expect(stubFor(DEFAULT_STATE).stub.year).toBe(2027);
+    expect(stubFor({ ...DEFAULT_STATE, taxYear: 2026 }).stub.year).toBe(2026);
+    // Quebec had published nothing for 2027
+    expect(stubFor({ ...DEFAULT_STATE, region: "QC" }).stub.year).toBe(2026);
+    expect(
+      stubFor({ ...DEFAULT_STATE, region: "QC", taxYear: 2027 }).stub.year,
+    ).toBe(2026);
+  });
+
+  it("says so where a place's figures are approximate", () => {
+    expect(stubFor(californiaContractor).stub.approximate).toBeNull();
+    expect(
+      stubFor({ ...californiaContractor, region: "RI" }).stub.approximate,
+    ).toMatch(/Rhode Island/);
+    // Quebec is approximate for contractors only
+    const quebec = { ...DEFAULT_STATE, region: "QC" };
+    expect(stubFor(quebec).stub.approximate).toMatch(/Quebec/);
+    expect(
+      stubFor({
+        ...quebec,
+        employmentType: "employee-salary",
+        isSelfEmployed: false,
+      }).stub.approximate,
+    ).toBeNull();
+  });
+
   it("says a state with no wage tax has none, not $0 of it", () => {
     const { stub } = stubFor({ ...californiaContractor, region: "TX" });
     expect(stub.deductions[1]).toEqual({
@@ -112,10 +160,11 @@ describe("buildStub", () => {
       "Daily",
     ]);
     expect(stub.periods.map((p) => p.amount)).toEqual([
-      "$8,730",
-      "$4,029",
-      "$2,015",
-      "$422",
+      // 108,277.33 over 12, 26 and 52 periods, and over 248 worked days
+      "$9,023",
+      "$4,165",
+      "$2,082",
+      "$437",
     ]);
   });
 

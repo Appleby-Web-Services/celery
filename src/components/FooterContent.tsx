@@ -1,29 +1,45 @@
-import { usStandardDeductionSingle } from "@/data/tax-brackets-2026";
+import { getRegion } from "@/data/holidays-2026";
+import {
+  TAX_YEARS,
+  approximatePlaces,
+  taxYearsLabel,
+  usStandardDeduction,
+} from "@/data/tax";
 
 /*
-  What the tax code in src/lib/tax.ts and src/data/tax-brackets-2026.ts does
-  and does not do, in plain words. Each line was checked against that code;
-  if the model changes, change the line.
+  What the tax code in src/lib/tax.ts and src/data/tax/ does and does not
+  do, in plain words. Each line was checked against that code; if the model
+  changes, change the line. Years, amounts and the list of approximate
+  places are read from the data, so they cannot drift from it.
 */
+const FIRST_YEAR = TAX_YEARS[0] ?? 0;
+const standardDeduction = usStandardDeduction(FIRST_YEAR) ?? 0;
+const approximateStates = approximatePlaces("US")
+  .map((code) => getRegion("US", code)?.name ?? code)
+  .sort();
+
 const MODELS = [
-  "2026 federal brackets for the US and Canada, for one person filing alone.",
-  `The US standard deduction ($${usStandardDeductionSingle.toLocaleString("en-US")}), and Canada's federal and provincial basic personal amounts.`,
-  "Employees: Social Security, Medicare and the extra 0.9% Medicare over $200,000. In Canada, CPP, CPP2 and EI.",
-  "Contractors: US self-employment tax on 92.35% of earnings. In Canada, both halves of CPP and no EI.",
-  "Brackets for every province and territory.",
-  "Full state brackets for California, New York and New Jersey, the flat rate in the 11 flat-tax states, and zero in the nine states that don't tax wages.",
+  "Federal income tax for the US and Canada, for one person filing alone.",
+  `Tax years ${taxYearsLabel()}. Each place uses the latest year its figures are published for, and the stub prints which.`,
+  `The US standard deduction ($${standardDeduction.toLocaleString("en-US")} in ${FIRST_YEAR}) and Canada's basic personal amounts, including the smaller federal amount on high incomes.`,
+  "Employees: Social Security, Medicare and the extra 0.9% Medicare over $200,000. In Canada, CPP, CPP2 and EI, the credits for them, and the Canada employment amount.",
+  "Contractors: US self-employment tax on 92.35% of earnings, with half of it deducted before income tax. In Canada, both halves of CPP with the employer's half deducted, and no EI.",
+  "Brackets for every province and territory. Alberta's 8% bracket, Ontario's surtax and health premium, and the low-income reductions in BC and Ontario.",
+  "Quebec: the federal abatement, QPP and QPIP in place of CPP, the lower EI rate, and the deduction for workers.",
+  "Every state with an income tax, and DC: its brackets, standard deduction and personal exemption or credit for a single filer. Zero in the nine states that don't tax wages.",
+  "State rules that change the bill: recapture in New York and Connecticut, the deduction for federal tax in Oregon, Alabama and Missouri, and the surtaxes on high incomes in California, Massachusetts and Maine.",
   "Unpaid time off: holidays, PTO and sick days come off your hours unless you switch on paid time off.",
   "Pay in a foreign currency, converted first and then taxed where you live.",
 ];
 
 const LEAVES_OUT = [
-  "Brackets in the other 27 states and DC. Each gets one flat rate near its top bracket, which overstates state tax on low and middle incomes: Hawaii is 11%, Oregon 9.9%, Minnesota 9.85%.",
-  "State deductions. State tax starts from the federal standard deduction.",
-  "City and county taxes, and state disability insurance.",
-  "The deduction for half of US self-employment tax, the QBI deduction and business expenses.",
-  "Canadian credits for CPP and EI contributions, and the deduction for the employer half of CPP.",
-  "Ontario's surtax and health premium. Quebec's federal abatement, QPP and QPIP.",
-  "The shrinking of Canada's basic personal amount on high incomes.",
+  "City, county and school district income taxes. They are large in Maryland, Indiana, Ohio, Pennsylvania and New York City.",
+  "State disability and paid-leave contributions, such as California SDI.",
+  "The QBI deduction and business expenses.",
+  "Most credits for low incomes. Under about $25,000 a year the tax shown can be too high.",
+  `Confirmed ${FIRST_YEAR} figures for ${approximateStates.join(", ")}. The stub says what is approximate when you pick one.`,
+  "Quebec's own rules for a contractor's QPP and QPIP deductions. The federal ones are used.",
+  "EI for contractors who opt in.",
   "401(k) and RRSP contributions, dependants and joint filing.",
   "Tax on equity. It counts at the value you type. Cash extras you mark taxable are taxed on top of your pay.",
   "Tax anywhere outside the US and Canada.",
@@ -33,7 +49,7 @@ const faqs = [
   {
     question: "How accurate is it?",
     answer:
-      "Use it to compare two offers. Don't file with it. Federal figures follow the 2026 tables; state and provincial figures are rougher, and the list above says where.",
+      "Use it to compare two offers. Don't file with it. The figures come from each government's own tables. Where a place's figures could not be confirmed, the stub says they are approximate.",
   },
   {
     question: "How do extras and equity work?",
@@ -145,7 +161,7 @@ export function FooterContent() {
       </section>
 
       <p className="text-sm text-muted-foreground">
-        2026 tax rates. Estimates, not tax advice.{" "}
+        {taxYearsLabel()} tax rates. Estimates, not tax advice.{" "}
         <a
           href="https://github.com/Appleby-Web-Services/celery/issues"
           className="rounded-sm text-foreground underline decoration-rule underline-offset-4 hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
