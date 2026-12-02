@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { buildStub, EMPLOYMENT_LABELS } from "./stub";
+import {
+  buildStub,
+  EMPLOYMENT_LABELS,
+  rateLabel,
+  scenarioAutoName,
+} from "./stub";
 import {
   calculateCompensation,
   calculateTakeHome,
@@ -140,5 +145,59 @@ describe("EMPLOYMENT_LABELS", () => {
       "employee-hourly": "Employee, hourly",
       "employee-salary": "Employee, salaried",
     });
+  });
+});
+
+describe("scenarioAutoName", () => {
+  const base = {
+    ...DEFAULT_STATE,
+    country: "CA" as const,
+    region: "NL",
+    currency: "CAD" as const,
+  };
+
+  it("names an hourly scenario by its rate and region", () => {
+    expect(scenarioAutoName({ ...base, hourlyRate: 45 })).toBe(
+      "$45/hr in Newfoundland & Labrador",
+    );
+  });
+
+  it("follows the pay basis, so a salary is never named by an old hourly rate", () => {
+    expect(
+      scenarioAutoName({
+        ...base,
+        employmentType: "employee-salary",
+        calculationMode: "salaryToHourly",
+        targetSalary: 2_500_000,
+      }),
+    ).toBe("$2,500,000/yr in Newfoundland & Labrador");
+    expect(
+      scenarioAutoName({
+        ...base,
+        employmentType: "contractor-retainer",
+        monthlyRetainer: 9500,
+      }),
+    ).toBe("$9,500/mo in Newfoundland & Labrador");
+  });
+
+  it("uses the pay currency's symbol and drops the region where there is none", () => {
+    expect(
+      scenarioAutoName({
+        ...base,
+        country: "OTHER",
+        region: "",
+        currency: "GBP",
+        hourlyRate: 60,
+      }),
+    ).toBe("£60/hr");
+  });
+
+  it("keeps the cents of an hourly rate", () => {
+    expect(rateLabel({ ...base, hourlyRate: 62.5 })).toBe("$62.50/hr");
+    expect(rateLabel({ ...base, hourlyRate: 62 })).toBe("$62/hr");
+  });
+
+  it("has no name to offer while the rate is empty", () => {
+    expect(scenarioAutoName({ ...base, hourlyRate: 0 })).toBeNull();
   });
 });
