@@ -15,6 +15,8 @@
     "test:e2e:ui": "playwright test --ui",
     "perf": "bun run tools/measure-perf.ts",
     "a11y": "bun run tools/audit-a11y.ts",
+    "privacy": "bun run tools/audit-analytics.ts",
+    "brand": "bun run scripts/generate-brand.ts",
     "verify": "bun run typecheck && bun run lint && bun run test:run && bun run build && bun run tools/verify.ts"
   },
   "dependencies": {

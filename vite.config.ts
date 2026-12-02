@@ -16,14 +16,16 @@ export default defineConfig({
          As a separate file it was a render-blocking request for ~300 ms and
          all it does is call navigator.serviceWorker.register. */
       injectRegister: "inline",
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "mask-icon.svg"],
+      includeAssets: ["favicon.svg", "apple-touch-icon.png"],
       manifest: {
-        name: "Celery - Salary Calculator",
+        name: "Celery",
         short_name: "Celery",
         description:
-          "Calculate your annual take-home pay. Hourly rate to salary with tax estimates.",
-        theme_color: "#22c55e",
-        background_color: "#ffffff",
+          "Take-home pay for contractors and employees in the US and Canada.",
+        /* The app's own cream and green: cream behind the splash screen and
+           the icons, green for the window chrome. */
+        theme_color: "#0e6d2c",
+        background_color: "#fbf9f5",
         display: "standalone",
         icons: [
           {
@@ -37,10 +39,12 @@ export default defineConfig({
             type: "image/png",
           },
           {
-            src: "pwa-512x512.png",
+            /* Its own file: the mark is drawn smaller so a circular launcher
+               mask cannot crop it. */
+            src: "pwa-maskable-512x512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "any maskable",
+            purpose: "maskable",
           },
         ],
       },
