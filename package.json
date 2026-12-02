@@ -17,6 +17,7 @@
     "a11y": "bun run tools/audit-a11y.ts",
     "privacy": "bun run tools/audit-analytics.ts",
     "brand": "bun run scripts/generate-brand.ts",
+    "indexnow": "bun run scripts/indexnow.ts",
     "verify": "bun run typecheck && bun run lint && bun run test:run && bun run build && bun run tools/verify.ts"
   },
   "dependencies": {
