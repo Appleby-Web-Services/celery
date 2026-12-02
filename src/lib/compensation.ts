@@ -229,9 +229,15 @@ export interface TakeHomeResult {
   effectiveHourly: number;
 }
 
-/** Home currency for a scenario: that of the country where tax is paid. */
+/**
+ * Home currency for a scenario: that of the country where tax is paid.
+ *
+ * "Other" has no country record and no tax, so there is nothing to convert
+ * into: the home currency is the one the user picked. It used to fall back to
+ * CAD, which showed a EUR scenario converted to Canadian dollars.
+ */
 export function getHomeCurrency(state: CalculatorState): Currency {
-  return getCountry(state.country)?.currency ?? "CAD";
+  return getCountry(state.country)?.currency ?? state.currency;
 }
 
 /**

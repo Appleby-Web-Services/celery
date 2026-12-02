@@ -106,3 +106,27 @@ describe("calculateTakeHome", () => {
     expect(takeHome(state).grossInHomeCurrency).toBe(100000);
   });
 });
+
+describe("country Other", () => {
+  const eurElsewhere: CalculatorState = {
+    ...DEFAULT_STATE,
+    country: "OTHER",
+    region: "",
+    currency: "EUR",
+    hourlyRate: 60,
+  };
+
+  it("keeps a EUR scenario in EUR instead of converting it to CAD", () => {
+    /* A converter that would visibly change the amount if it were called. */
+    const loud: ConvertCurrency = (amount) => amount * 1000;
+    const calculation = calculateCompensation(eurElsewhere);
+    const result = calculateTakeHome(eurElsewhere, calculation, loud);
+
+    expect(result.homeCurrency).toBe("EUR");
+    expect(result.currenciesDiffer).toBe(false);
+    expect(result.grossInHomeCurrency).toBe(calculation.grossBaseAnnual);
+    // No tax is modelled outside the US and Canada
+    expect(result.taxBreakdown.total).toBe(0);
+    expect(result.netBaseInHomeCurrency).toBe(calculation.grossBaseAnnual);
+  });
+});

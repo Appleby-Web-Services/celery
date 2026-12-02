@@ -4,6 +4,12 @@ import { useEffect, useState } from "react";
 interface AnimatedNumberProps {
   value: number;
   formatter: (n: number) => string;
+  /**
+   * How the exact figure is written for assistive technology and in
+   * `data-value`, when that should say more than the visible digits do (the
+   * currency code, say). Defaults to `formatter`.
+   */
+  exact?: (n: number) => string;
   className?: string;
 }
 
@@ -38,6 +44,7 @@ function AnimatedValue({
 export function AnimatedNumber({
   value,
   formatter,
+  exact = formatter,
   className,
 }: AnimatedNumberProps) {
   const reduceMotion = useReducedMotion();
@@ -55,11 +62,11 @@ export function AnimatedNumber({
   }, [value, spring, reduceMotion]);
 
   return (
-    <span className={className} data-value={formatter(value)}>
+    <span className={className} data-value={exact(value)}>
       <span aria-hidden="true">
         <AnimatedValue motionValue={spring} formatter={formatter} />
       </span>
-      <span className="sr-only">{formatter(value)}</span>
+      <span className="sr-only">{exact(value)}</span>
     </span>
   );
 }

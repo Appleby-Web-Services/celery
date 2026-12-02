@@ -33,6 +33,16 @@ export function initAnalytics() {
            heaviest add-ons and neither is used by this site. */
         disable_surveys: true,
         capture_dead_clicks: false,
+        /* Autocapture records that something was clicked, never what it
+           said. Without these two flags a click sends the element's text
+           and attributes, which here means a tab named "$123/hr in
+           California" or a row of the pay stub. The privacy copy promises
+           figures stay in the browser; tools/audit-analytics.ts holds the
+           build to that. */
+        mask_all_text: true,
+        mask_all_element_attributes: true,
+        /* Never record sessions, whatever the PostHog project is set to. */
+        disable_session_recording: true,
       });
       posthog = ph;
       for (const [event, properties] of pending) ph.capture(event, properties);
@@ -65,10 +75,10 @@ export function trackEvent(
   Properties are deliberately coarse: which country and what kind of
   employment, never a rate, a salary, a region or a scenario name.
 
-  That covers these events only. PostHog's autocapture is on by default and
-  records the text and title of whatever is clicked, which includes a tab
-  named "$50/hr in Ontario" and the amounts shown on a section header. See
-  "Open decisions" in STATUS.md before describing analytics as figure-free.
+  Autocapture is masked in initAnalytics above, so a click is recorded as a
+  tag name and CSS classes with no text and no attributes. The scenario tabs
+  and the pay stub also carry `ph-no-capture`, which drops clicks on them
+  altogether.
 */
 interface CoarseContext {
   country: string;

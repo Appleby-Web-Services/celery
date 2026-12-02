@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, finishOnboarding } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Accessibility', () => {
@@ -17,8 +17,7 @@ test.describe('Accessibility', () => {
 
   test('calculator and compare views have no detectable issues', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: /Calculate My Salary/i }).click();
-    await expect(page.getByLabel(/hourly rate/i)).toBeVisible();
+    await finishOnboarding(page);
 
     // Open every collapsible section in turn so its controls are scanned too
     const scan = async () => {
@@ -31,7 +30,8 @@ test.describe('Accessibility', () => {
     };
 
     await scan();
-    for (const section of [/Work schedule/i, /^Taxes$/i, /Extras/i]) {
+    // The tax panel is gone; its bracket detail now opens inside the pay stub
+    for (const section of [/Work schedule/i, /^Show brackets$/i, /Extras/i]) {
       await page.getByRole('button', { name: section }).first().click();
       await scan();
     }
@@ -43,7 +43,7 @@ test.describe('Accessibility', () => {
 
   test('calculator inputs have proper labels', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: /Calculate My Salary/i }).click();
+    await finishOnboarding(page);
     await page.getByRole('button', { name: /Work schedule/i }).click();
     await expect(page.getByLabel('Hours/day')).toBeVisible();
 

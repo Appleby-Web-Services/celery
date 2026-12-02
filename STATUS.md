@@ -1,10 +1,10 @@
 # Celery Status
 
-_As of 2026-12-01, on branch `launch/finish-unfinished` (not yet merged or deployed)._
+_As of 2026-12-01, on branch `launch/design`, which sits on top of `launch/finish-unfinished` (neither merged nor deployed)._
 
-Celery is live at https://celery.info from `main`. This branch fixes the
-objective bugs an audit found before the site is promoted. Nothing below is
-on the live site until the branch is merged.
+Celery is live at https://celery.info from `main`. `launch/finish-unfinished` fixed the
+objective bugs an audit found; `launch/design` is the design and branding
+pass on top of it. Nothing below is on the live site until both are merged.
 
 Levels follow `~/dev/.claude/reference/definition-of-done.md`.
 
@@ -22,26 +22,40 @@ What works and has been checked on this branch.
       provincial), with payroll or self-employment contributions
 - [x] Work schedule, time off, and extras (bonus, sign-on, stipend, employer
       match, equity)
-- [x] Up to 10 saved scenarios with a Compare view
+- [x] Up to 10 saved scenarios; Compare is one table with a difference
+      column and a one-line verdict
+- [x] The result is a pay stub: one line per deduction, take-home under a
+      double rule, per-period amounts on a tear-off counterfoil. It copies to
+      the clipboard as an image, or downloads as a PNG
+- [x] On a phone, take-home stays pinned to the bottom of the screen until
+      the stub is in view
 - [x] Pay currency different from home currency: tax is run on the converted
       amount, and Compare shows the same numbers as the calculator
 - [x] Live exchange rates (Frankfurter) with a visible notice when the
       built-in approximate rates are standing in
 - [x] Location is asked once, saved, and no longer reset by the browser
       locale on reload; new scenarios inherit it
-- [x] Fits a 390px phone with no sideways page scroll; scenario delete works
-      by touch
+- [x] Fits a 390px phone with no sideways page scroll; scenario delete and
+      rename work by touch
+- [x] Scenario tabs are buttons: Tab, Enter and F2 select and rename them
+- [x] With country "another country", a scenario stays in its own currency
+- [x] An eleventh scenario is refused cleanly at the cap of 10
 - [x] PWA: installable, works offline after first visit
 - [x] State is saved in localStorage (there is no URL or shareable state)
 
 **Quality**
 
 - [x] `bun run typecheck` and `bun run lint` clean
-- [x] 93 unit tests passing (Vitest, 8 files)
-- [x] 39 end-to-end tests passing (Playwright, Chromium)
+- [x] 106 unit tests passing (Vitest, 10 files)
+- [x] 50 end-to-end tests passing (Playwright, Chromium), each with PostHog
+      blocked and exchange rates mocked
 - [x] axe scan clean across onboarding, calculator (every section) and
-      Compare at mobile and desktop widths (`bun run a11y`, 16 states)
-- [x] `bun run verify` runs typecheck, lint, unit tests, build, a11y and perf
+      Compare at mobile and desktop widths, in light and dark
+      (`bun run a11y`, 36 states)
+- [x] `bun run privacy` intercepts what the production build sends to PostHog
+      and fails on any figure, scenario name, clicked text or attribute
+- [x] `bun run verify` runs typecheck, lint, unit tests, build, a11y,
+      analytics privacy and perf
 
 **Infrastructure**
 
@@ -55,8 +69,21 @@ What works and has been checked on this branch.
 **Honesty**
 
 - [x] Onboarding says tax results are estimates, not "the correct" brackets
-- [x] Privacy copy states that inputs are saved in the browser and that
-      PostHog analytics and its cookie are in use
+- [x] PostHog autocapture masks clicked text and attributes, so the privacy
+      copy can say "your figures stay in your browser; anonymous usage
+      analytics are collected", and does: onboarding, footer, FAQ, JSON-LD
+- [x] The footer lists what the tax model does and what it leaves out, line
+      by line against `src/lib/tax.ts`
+
+**Brand**
+
+- [x] One mark (`src/lib/mark.ts`), used in the header, favicon, PWA icons
+      (with a separate maskable one), apple-touch icon, share image and as the
+      stamp on the pay stub. `bun run brand` regenerates all of them
+- [x] Share image shows a real result: $85/hr -> $104,765 take-home,
+      California, computed by the app's own code
+- [x] Manifest colours are the app's cream and green
+- [x] Tagline: "Salary calculator. Spelled wrong on purpose."
 
 ---
 
@@ -83,14 +110,16 @@ evidence in the repository.
 **Landing and support**
 
 - [x] Tax disclaimer and privacy section on the page
-- [ ] Privacy section is hidden below the `md` breakpoint; on a phone only
-      the FAQ answer and the onboarding line carry it
-- [ ] Support channel named on the site (GitHub Issues exists, is not linked)
+- [x] Privacy section shows at every width
+- [x] Support channel on the site: "Report a wrong number" links to GitHub
+      Issues
 - [ ] Screenshot or demo above the fold
 
 **Launch**
 
-- [ ] Merge and deploy this branch
+- [ ] Merge and deploy `launch/finish-unfinished` and `launch/design`
+- [ ] After deploy, check the share image in a link-preview debugger; caches
+      hold the old one
 - [ ] Reddit (r/webdev, r/reactjs, r/SideProject)
 - [ ] Hacker News "Show HN"
 - [ ] Product Hunt
@@ -118,22 +147,21 @@ Things this branch deliberately did not decide.
       rework; 38 files) parked off `main`. It will conflict with this branch
       in `App.tsx`, `Calculator.tsx` and `lib/analytics.ts`. Finish it, mine
       it for parts, or delete it.
-- [ ] **Branding and logo.** `user-added-files/logo-lg.png` is sitting
-      untracked in the repo root; the logo, OG image and name treatment were
-      left exactly as they are.
-- [ ] **What PostHog autocapture may record.** Autocapture is on by default
-      and sends the text and title of anything clicked. A tab auto-named
-      "$50/hr in Ontario", a renamed scenario tab, and section headers that
-      show amounts are all clickable, so those strings reach PostHog. The
-      privacy copy now discloses that click labels are recorded. To be able
-      to say figures never leave the browser, either mask text in autocapture
-      (`mask_all_text`) or mark those elements `ph-no-capture`.
-- [ ] **Home currency for "Other" countries.** With country set to Other the
-      home currency falls back to CAD, so a EUR scenario is shown converted
-      to CAD. Probably should be the chosen currency.
-- [ ] **Keyboard access to scenario tabs.** Tabs are clickable `div`s:
-      selecting and renaming a scenario needs a pointer. axe does not flag
-      it; a keyboard user will.
+
+- [ ] **Taste calls from the design pass.** Each is one constant or one file:
+      the tagline (`src/lib/brand.ts`), the mark's drawing and its two greens
+      (`src/lib/mark.ts`), whether the share image leads with the California
+      contractor example, and whether "Saved in this browser" should show at
+      all.
+- [ ] **`user-added-files/logo-lg.png`** is still untracked in the repo
+      root. Nothing uses it. Keep it somewhere else or delete it.
+- [ ] **`CLAUDE.md` was left alone by the design pass** and still gives the
+      old test counts (93 / 39) and calls Compare "side-by-side scenario
+      cards". It should also say: import `test` from `e2e/fixtures.ts`;
+      employment type is a radio group; `bun run privacy` and `bun run brand`
+      exist.
+- [ ] **Conversion fee is shown, not subtracted.** The fee line under
+      take-home says so. Folding it into take-home is a change to the maths.
 
 ---
 
@@ -143,3 +171,5 @@ Things this branch deliberately did not decide.
 - Single filer, no deductions or credits beyond the standard/basic amounts
 - PWA only, no native app
 - Chromium is the only browser in the e2e run
+- "Copy as image" falls back to a download where the browser has no image
+  clipboard (Firefox by default); the fallback is tested, Safari is not

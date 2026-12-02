@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import { useScenarios } from "./useScenarios";
+import { useScenarios, MAX_SCENARIOS } from "./useScenarios";
 
 const california = () => ({
   country: "US" as const,
@@ -58,5 +58,28 @@ describe("useScenarios", () => {
     act(() => result.current.renameScenario(id, "Acme offer"));
     act(() => result.current.suggestScenarioName(id, "$60/hr in Ontario"));
     expect(result.current.scenarios[0]?.name).toBe("Acme offer");
+  });
+
+  it("refuses an eleventh scenario and leaves the active one alone", () => {
+    const { result } = renderHook(() => useScenarios());
+    // Two to start with; eight more reaches the cap
+    for (let i = 0; i < MAX_SCENARIOS - 2; i++) {
+      act(() => {
+        result.current.createScenario();
+      });
+    }
+    expect(result.current.scenarios).toHaveLength(MAX_SCENARIOS);
+    const activeAtCap = result.current.activeScenarioId;
+
+    let returned: string | null = "unset";
+    act(() => {
+      returned = result.current.createScenario();
+    });
+
+    expect(returned).toBeNull();
+    expect(result.current.scenarios).toHaveLength(MAX_SCENARIOS);
+    expect(result.current.activeScenarioId).toBe(activeAtCap);
+    // The active id still names a real scenario
+    expect(result.current.getActiveScenario()?.id).toBe(activeAtCap);
   });
 });

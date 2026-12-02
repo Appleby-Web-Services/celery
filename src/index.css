@@ -1,13 +1,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Satoshi — geometric-humanist sans-serif, self-hosted.
-   One variable cut spanning 300-900 replaces the four static weights the
-   Fontshare CSS used to serve alongside it. JetBrains Mono is imported from
-   @fontsource-variable in main.tsx. Neither font costs a round trip to a
-   third-party origin any more; both used to be reached by @import from this
-   file, so the browser could not even discover them until this stylesheet
-   had downloaded and parsed.
+/* Two typefaces, both self-hosted, and no display face.
+
+   JetBrains Mono carries every figure and the wordmark: the green mono
+   number is the thing people remember, so nothing else is allowed to compete
+   with it. Satoshi (one variable cut, 300-900) sets the words around the
+   numbers. A third face for headings was considered and left out: the only
+   large type on the page is a number, and that is already spoken for.
+
+   JetBrains Mono comes from @fontsource-variable (imported in main.tsx),
+   which registers it as "JetBrains Mono Variable". The stylesheet used to
+   ask for "JetBrains Mono", a name nothing defined, so the figures only
+   rendered in it on machines that had the font installed.
 
    These @font-face rules must stay below the @import lines above: CSS only
    honours @import at the very top of a stylesheet. */
@@ -29,43 +34,23 @@
   line-gap-override: 0%;
 }
 
-/* Entrance animations that used to come from framer-motion in App.tsx.
-   In CSS they cost nothing on the critical path; as motion components they
-   pulled framer-motion and motion-dom into the entry chunk, which had to
-   download and execute before the first screen could render at all. */
-@keyframes celery-fade-up {
+/* The one piece of motion that is not a direct answer to a click: the
+   "Saved" note fading in, once per visit. */
+@keyframes celery-fade {
   from {
     opacity: 0;
-    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
-@keyframes celery-slide-in {
-  from {
-    opacity: 0;
-    transform: translateX(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.celery-fade-up {
-  animation: celery-fade-up 0.15s ease-out;
-}
-
-.celery-slide-in {
-  animation: celery-slide-in 0.15s ease-out;
+.celery-fade {
+  animation: celery-fade 0.2s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .celery-fade-up,
-  .celery-slide-in {
+  .celery-fade {
     animation: none;
   }
 }
@@ -90,10 +75,13 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* Refined radius scale */
-  --radius: 0.5rem;
+  --font-figure: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace,
+    "SF Mono", Menlo, monospace;
 
-  /* Light theme: Financial Clarity — warm, sophisticated */
+  /* Paper has square corners; only controls are rounded, and only a little. */
+  --radius: 0.375rem;
+
+  /* Light theme: cream paper, green ink for the money you keep */
   --background: oklch(0.982 0.006 88);
   --foreground: oklch(0.22 0.015 95);
   --card: oklch(1 0 0);
@@ -112,6 +100,15 @@
   --border: oklch(0.9 0.008 88);
   --input: oklch(0.92 0.008 88);
   --ring: oklch(0.47 0.13 148);
+
+  /* The pay stub: a whiter sheet than the page it lies on */
+  --paper: oklch(0.997 0.003 95);
+  --paper-edge: oklch(0.8 0.012 88);
+  --rule: oklch(0.86 0.01 88);
+
+  /* The mark's two greens */
+  --mark-stalk: oklch(0.47 0.13 148);
+  --mark-leaf: oklch(0.75 0.16 130);
 
   /* Financial green */
   --success: oklch(0.55 0.15 148);
@@ -144,6 +141,13 @@
   --ring: oklch(0.72 0.18 148);
   --success: oklch(0.72 0.18 148);
   --success-foreground: oklch(0.14 0.02 150);
+
+  --paper: oklch(0.215 0.02 150);
+  --paper-edge: oklch(0.36 0.02 150);
+  --rule: oklch(0.34 0.018 150);
+
+  --mark-stalk: oklch(0.6 0.15 148);
+  --mark-leaf: oklch(0.8 0.17 130);
 
   /* Terracotta for negative values in dark mode */
   --negative: oklch(0.62 0.15 35);
@@ -197,6 +201,9 @@ body {
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-paper: var(--paper);
+  --color-rule: var(--rule);
+  --font-mono: var(--font-figure);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-negative: var(--negative);
@@ -237,56 +244,73 @@ body {
   }
 }
 
-/* Utility classes */
-.font-mono {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-}
-
+/* Figures. `tabular-nums` alone used to switch the family as well, and
+   components rely on that, so it still does. */
+.font-mono,
 .tabular-nums {
+  font-family: var(--font-figure);
   font-variant-numeric: tabular-nums;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: -0.02em;
 }
 
-/* Subtle texture for depth */
-.bg-texture {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  background-size: 200px;
+/* ── Pay stub ──────────────────────────────────────────────────────────
+   A slip of paper: punched along the top where it came off the pad, torn
+   to a zigzag along the bottom. The shape is a mask, so the outline and
+   shadow come from drop-shadow filters on the wrapper, which follow it. */
+.stub-wrap {
+  filter: drop-shadow(0 0 0.5px var(--paper-edge))
+    drop-shadow(0 0.5px 0 var(--paper-edge))
+    drop-shadow(0 8px 16px oklch(0.3 0.03 95 / 0.09));
 }
 
-/* Gradient mesh: warm cream to soft sage (light mode) */
-.bg-gradient-mesh {
-  background: linear-gradient(
-    135deg,
-    oklch(0.982 0.006 88) 0%,
-    oklch(0.97 0.015 120) 35%,
-    oklch(0.975 0.01 88) 65%,
-    oklch(0.965 0.02 148) 100%
-  );
+.stub {
+  --hole: 4px;
+  --tooth: 7px;
+  background: var(--paper);
+  padding-top: calc(var(--hole) + 0.25rem);
+  padding-bottom: calc(var(--tooth) + 0.25rem);
+  -webkit-mask:
+    radial-gradient(
+        circle var(--hole) at 50% 0,
+        #0000 calc(100% - 0.5px),
+        #000
+      )
+      50% 0 / 16px 100% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+      50% 100% / calc(var(--tooth) * 2) 100% repeat-x;
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(
+        circle var(--hole) at 50% 0,
+        #0000 calc(100% - 0.5px),
+        #000
+      )
+      50% 0 / 16px 100% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+      50% 100% / calc(var(--tooth) * 2) 100% repeat-x;
+  mask-composite: intersect;
 }
 
-/* Gradient mesh: forest greens (dark mode) */
-.dark .bg-gradient-mesh {
-  background: linear-gradient(
-    135deg,
-    oklch(0.16 0.02 150) 0%,
-    oklch(0.17 0.025 140) 35%,
-    oklch(0.155 0.018 155) 65%,
-    oklch(0.165 0.022 145) 100%
-  );
+/* A ledger line: label, dotted leader, figure. */
+.ledger-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
 }
 
-/* Dot grid overlay for subtle depth */
-.bg-dot-grid {
-  background-image: radial-gradient(oklch(0.88 0.008 88) 1px, transparent 1px);
-  background-size: 20px 20px;
+.ledger-row > .leader {
+  flex: 1 1 1rem;
+  min-width: 1rem;
+  border-bottom: 1px dotted var(--rule);
+  transform: translateY(-0.25em);
 }
 
-.dark .bg-dot-grid {
-  background-image: radial-gradient(oklch(0.25 0.015 150) 1px, transparent 1px);
-  background-size: 20px 20px;
+/* The perforation between the stub and its tear-off counterfoil. */
+.perforation {
+  border-top: 1.5px dashed var(--rule);
 }
 
-/* Focus styles */
-.focus-ring {
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+/* The employer's stamp: the mark, inked slightly off-square. */
+.stamp {
+  transform: rotate(-7deg);
 }
