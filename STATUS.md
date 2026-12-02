@@ -1,6 +1,6 @@
 # Celery Status
 
-_As of 2026-12-02, on branch `launch/seo-qa`, cut from `main` at 5c696a3 (not merged or deployed)._
+_As of 2026-12-02, on branch `launch/tax-data`, cut from `main` at bb5e825 (not merged or deployed)._
 
 Celery is live at https://celery.info from `main`, with the bug-fix and
 design passes (`launch/finish-unfinished`, `launch/design`) deployed.
@@ -19,8 +19,16 @@ What works and has been checked on this branch.
 
 - [x] Hourly, salary and monthly-retainer inputs; contractor and employee
       employment types (there is no corporation mode)
-- [x] 2026 tax estimates for the US (federal + state) and Canada (federal +
-      provincial), with payroll or self-employment contributions
+- [x] Tax estimates for the US (federal + state) and Canada (federal +
+      provincial), with payroll or self-employment contributions. On
+      `launch/tax-data` every figure is taken from an official source listed
+      in `src/data/tax/sources.json`: all 13 provinces and territories, and
+      real brackets, deductions and exemptions for every state with an income
+      tax and DC. Eight states and Quebec contractors are marked approximate
+      on the result; `docs/TAX_DATA_UPDATE.md` says why
+- [x] Tax year follows the place: 2027 where it is published (Canada outside
+      Quebec, US federal, the no-wage-tax states, Indiana, Mississippi,
+      Montana), 2026 elsewhere, with a year picker where a place has both
 - [x] Work schedule, time off, and extras (bonus, sign-on, stipend, employer
       match, equity)
 - [x] Up to 10 saved scenarios; Compare is one table with a difference
@@ -54,8 +62,9 @@ What works and has been checked on this branch.
 **Quality**
 
 - [x] `bun run typecheck` and `bun run lint` clean
-- [x] 112 unit tests passing (Vitest, 10 files)
-- [x] 57 end-to-end tests passing (Playwright, Chromium), each with PostHog
+- [x] 166 unit tests passing (Vitest, 11 files), including hand-worked tax
+      cases and a data-integrity test
+- [x] 60 end-to-end tests passing (Playwright, Chromium), each with PostHog
       blocked and exchange rates mocked
 - [x] axe scan clean across onboarding, calculator (every section) and
       Compare at mobile and desktop widths, in light and dark
@@ -97,7 +106,8 @@ What works and has been checked on this branch.
       stamp on the pay stub. `bun run brand` regenerates all of them
 - [x] `favicon.ico` and `404.html` are generated from the same mark by
       `bun run brand` (this branch)
-- [x] Share image shows a real result: $85/hr -> $104,765 take-home,
+- [x] Share image shows a real result: $85/hr -> $108,277 take-home
+      (was $104,765 before the tax data was corrected),
       California, computed by the app's own code
 - [x] Manifest colours are the app's cream and green
 - [x] Tagline: "Salary calculator. Spelled wrong on purpose."
@@ -165,7 +175,11 @@ record on `celery.info`. Nothing is verified yet.
 **Launch**
 
 - [x] Merge and deploy `launch/finish-unfinished` and `launch/design`
-- [ ] Merge and deploy `launch/seo-qa`, then run `bun run indexnow`
+- [x] Merge `launch/seo-qa`
+- [ ] Merge and deploy `launch/tax-data`, then run `bun run indexnow`
+- [ ] Re-open the approximate states and add the remaining 2027 figures in
+      January 2027, following `docs/TAX_DATA_UPDATE.md`
+- [ ] Retake `docs/screenshot.png`: it still shows the old $104,765 figure
 - [ ] After deploy, check the share image in a link-preview debugger; caches
       hold the old one
 - [ ] Reddit (r/webdev, r/reactjs, r/SideProject)

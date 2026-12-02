@@ -1,100 +1,167 @@
 # Tax Data Update Guide (Celery)
 
-Last verified: 2026-02-04
+Last full verification: 2026-12-02 (tax years 2026 and 2027).
 
-This document captures the authoritative sources, values, and update steps for the 2026 tax data in Celery. Use it as the single source of truth for future updates.
+Celery's tax figures are data, kept apart from the maths, and every figure has
+a recorded source. This guide says where things live, what counts as a source,
+and how to add a year.
 
-## Primary Sources (Authoritative)
+## Where things live
 
-US (IRS + SSA):
-- IRS inflation adjustments and 2026 bracket thresholds + standard deduction: https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill
-- IRS Publication 15 (Employer's Tax Guide) for FICA rates: https://www.irs.gov/publications/p15
-- IRS Topic 560 for Additional Medicare threshold: https://www.irs.gov/taxtopics/tc560
-- SSA OACT COLA page for Social Security wage base: https://www.ssa.gov/oact/cola/cbb.html
+| File                        | What it holds                                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/data/tax/<year>.ts`    | One year's figures: brackets, deductions, credits, contribution rates                                                                 |
+| `src/data/tax/types.ts`     | The shapes those files use                                                                                                            |
+| `src/data/tax/index.ts`     | The only way in. Year coverage, fallback, the `approximate` flag                                                                      |
+| `src/data/tax/sources.json` | Machine-readable provenance: per year and jurisdiction, the documents used and what was taken from each                               |
+| `src/data/tax/data.test.ts` | Integrity: brackets ascending and joined, rates in range, every jurisdiction present, every non-approximate jurisdiction has a source |
+| `src/lib/tax.ts`            | The formulas. No figures                                                                                                              |
+| `src/lib/tax.test.ts`       | Hand-worked examples from the official tables                                                                                         |
 
-Canada (CRA + Revenu Quebec):
-- CRA payroll deductions tables (T4032, January 2026): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032oc-jan/t4032oc-january-general-information.html
-- Revenu Quebec (2026 individual taxation changes, includes QC basic personal amount): https://www.revenuquebec.ca/en/press-room/tax-news/details/2026-01-01/principal-changes-to-the-taxation-of-individuals-for-the-2026-tax-year/
+Displayed years come from the data: the stub prints the year it used, the
+footer and `index.html` (via the `%TAX_YEARS%` token in `vite.config.ts`) name
+the years the app holds. `public/llms.txt` and `README.md` are static; update
+them by hand when a year is added.
 
-Provincial/Territorial Basic Personal Amounts (CRA T4032)
-- Alberta (AB): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032ab-jan/t4032ab-january-general-information.html
-- British Columbia (BC): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032bc-jan/t4032bc-january-general-information.html
-- Manitoba (MB): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032mb-jan/t4032mb-january-general-information.html
-- New Brunswick (NB): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032nb-jan/t4032nb-january-general-information.html
-- Newfoundland and Labrador (NL): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032nl-jan/t4032nl-january-general-information.html
-- Nova Scotia (NS): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032ns-jan/t4032ns-january-general-information.html
-- Northwest Territories (NT): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032nt-jan/t4032nt-january-general-information.html
-- Nunavut (NU): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032nu-jan/t4032nu-january-general-information.html
-- Ontario (ON): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032on-jan/t4032on-january-general-information.html
-- Prince Edward Island (PE): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032pe-jan/t4032pe-january-general-information.html
-- Saskatchewan (SK): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032sk-jan/t4032sk-january-general-information.html
-- Yukon (YT): https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032yt-jan/t4032yt-january-general-information.html
+## Rules for a figure
 
-## 2026 Key Values (As Implemented)
+1. It comes from an official primary source that was opened when the figure
+   was written: CRA (T4127 payroll deductions formulas, T4032 tables, TD1
+   forms), Revenu Québec (TP-1015.F-V), the IRS (the annual revenue
+   procedure), the SSA, or the state's department of revenue (rate schedule,
+   estimated-tax instructions, inflation-adjustment notice, statute).
+2. Secondary tables (Tax Foundation and the like) are for finding the primary
+   source and cross-checking. In December 2026 the Tax Foundation's 2026 table
+   was out of date for Georgia, South Carolina, Arkansas, Arizona, Hawaii,
+   Massachusetts, North Dakota and California, each of which changed after
+   January 1 or was not indexed yet.
+3. It is the tax-year figure, not a withholding figure. Withholding tables
+   sometimes use different deductions, and after a mid-year change they carry
+   prorated rates. In 2026 CRA's July edition showed BC's first rate as 6.14%
+   and PEI's top rate as 21%; the law for the year is 5.60% and 20%.
+4. It gets an entry in `sources.json`: title, URL, publication date, the date
+   it was opened, and what was taken. If the document was read from an
+   archived copy, say so in `accessedVia`.
+5. If a jurisdiction cannot be confirmed, do not guess. Keep the last
+   confirmed value, set `approximate: { reason }` on it in the year file, and
+   say why in its `sources.json` note. The reason is shown to users on the
+   result, so write it as a plain sentence. `scope: "selfEmployed"` limits the
+   note to contractors.
+6. A jurisdiction with nothing published for a year is left out of that
+   year's file. The app then uses the latest year that has it. Never copy a
+   prior year forward as if it were the new one, and never index figures
+   yourself.
 
-US (single filer):
-- Standard deduction: 16,100
-- Federal brackets (single):
-  - 10%: 0 – 12,400
-  - 12%: 12,400 – 50,400
-  - 22%: 50,400 – 105,700
-  - 24%: 105,700 – 201,775
-  - 32%: 201,775 – 256,225
-  - 35%: 256,225 – 640,600
-  - 37%: 640,600+
-- Payroll taxes (employee):
-  - Social Security: 6.2% up to 184,500
-  - Medicare: 1.45% all wages
-  - Additional Medicare: 0.9% over 200,000
+## Adding a year
 
-Canada (federal):
-- Brackets:
-  - 14%: 0 – 58,523
-  - 20.5%: 58,523 – 117,045
-  - 26%: 117,045 – 181,440
-  - 29%: 181,440 – 258,482
-  - 33%: 258,482+
-- Basic personal amount (federal): max 16,452, min 14,829 (income-tested)
-- Payroll (employee):
-  - CPP base + first additional: 5.95% on earnings (income – 3,500) up to YMPE 74,600
-  - CPP2: 4.00% on earnings between 74,600 and 85,000
-  - EI: 1.63% up to 68,900
+Do this in December, again in late January, and after any mid-year change.
 
-Canada provincial/territorial basic personal amounts (2026):
-- AB: 22,769
-- BC: 13,216
-- MB: 15,780
-- NB: 13,664
-- NL: 11,188
-- NS: 11,932
-- NT: 18,198
-- NU: 19,659
-- ON: 12,989
-- PE: 15,000
-- QC: 18,952
-- SK: 20,381
-- YT: 16,452
+1. Copy nothing. Create `src/data/tax/<year>.ts` exporting a `TaxYear`, and
+   add it to `YEARS` in `index.ts`.
+2. **Canada, all but Quebec.** Open the January edition of T4127 for the year
+   (published in late November or December):
+   https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html
+   - Table 8.1: federal and provincial thresholds (A) and rates (R, V).
+   - Table 8.2: basic personal amounts, Canada employment amount, Ontario
+     surtax thresholds and tax reduction amount, BC tax reduction amount.
+   - Tables 8.3 to 8.8: CPP, CPP2, EI, QPP and QPIP rates and maximums.
+   - Chapter 2: the federal and Manitoba basic personal amount formulas.
+   - Chapter 4: province-specific formulas (Alberta K5P, BC factor S, Ontario
+     V1, V2 and S, Yukon K4P). Check for new ones.
+   - "What's new": read every province's entry.
+3. **Canada, mid-year.** Open the July edition. It restates changed tables
+   with prorated second-half figures. Take the full-year law from the "What's
+   new" text, not from the table.
+4. **Quebec.** Revenu Québec, TP-1015.F-V for the year: thresholds, rates,
+   basic personal amount, deduction for workers, QPP and QPIP data. The QPIP
+   self-employed rate is on Québec.ca. Quebec usually publishes after CRA; it
+   stays on the prior year until then.
+5. **US federal.** The IRS revenue procedure (October or November): Table 3
+   for single filers and the standard deduction. The SSA contribution and
+   benefit base page for the wage base. Medicare and self-employment rates
+   are statutory; confirm on IRS Topics 751, 554 and 560.
+6. **States.** For each state with an income tax and DC, open its department
+   of revenue and find, for a single filer: brackets, standard deduction,
+   personal exemption or credit, and anything else that changes the bill
+   (recapture, a deduction for federal tax, phase-outs, a surtax). Best
+   sources, in order: the tax-year rate schedule or form instructions; the
+   estimated-tax instructions; an inflation-adjustment notice; statute. Check
+   the legislature for bills that changed the year retroactively. Add a state
+   only when its own figures for the year are published.
+7. Record every document in `sources.json` as you go.
+8. Add hand-worked cases to `src/lib/tax.test.ts` for anything new, with the
+   arithmetic in a comment. Work them from the official table, not from the
+   app's output.
+9. Run `bun run test:run`. The data test fails if a jurisdiction is missing a
+   source, has malformed brackets, or is absent from the first year.
+10. Spot-check ten results by hand across both countries, both employment
+    types and both ends of the income range. Where it can be used without
+    personal data, compare one or two against CRA's Payroll Deductions Online
+    Calculator.
+11. Update the footer lists in `src/components/FooterContent.tsx` if what is
+    modelled changed, then `public/llms.txt`, `README.md` and `STATUS.md`.
 
-## Annual Update Checklist
+## What the model does
 
-1. Update `DATA_YEAR` in `src/data/tax-brackets-YYYY.ts`.
-2. US federal brackets and standard deduction:
-   - Use IRS annual inflation-adjustment release.
-3. US payroll:
-   - Use SSA OACT COLA page for wage base.
-   - Use IRS Pub 15 for FICA rates and IRS Topic 560 for Additional Medicare threshold.
-4. Canada federal brackets and BPA range:
-   - Use CRA T4032 (January) general information.
-5. Canada payroll (CPP/EI/CPP2):
-   - Use CRA T4032 (January) general information.
-6. Provincial/territorial BPA:
-   - Update from each CRA T4032 provincial/territorial page.
-   - QC from Revenu Quebec release.
-7. Update tests in `src/lib/tax.test.ts` for expected ranges.
-8. Update tooltips that mention the data year.
+Canada follows T4127 Option 1 over a whole year:
 
-## Notes
+- CPP or QPP (base, first additional, second additional), EI, and in Quebec
+  QPIP.
+- Taxable income is pay less the additional (enhanced) pension contributions.
+- Federal tax, less credits at the lowest rate for the basic personal amount
+  (income-tested), the Canada employment amount, and base CPP/QPP, EI and
+  QPIP. Quebec residents get the 16.5% abatement.
+- Provincial tax, less the same credits at the province's lowest rate, plus
+  Alberta's supplemental credit, Ontario's surtax, health premium and tax
+  reduction, BC's tax reduction, and Yukon's employment credit.
+- Quebec's own tax follows TP-1015.F-V: pay less the deduction for workers and
+  additional QPP, through the brackets, less 14% of the basic personal amount.
+- Contractors pay both halves of CPP or QPP and no EI. Half of the base
+  contribution earns the credit; the other half and all additional
+  contributions are deducted (Schedule 8). There is no Canada employment
+  amount.
 
-- Regional tax brackets in `src/data/tax-brackets-YYYY.ts` are approximate. Keep “Approx. (YEAR)” tooltips in the UI.
-- Canada BPA is applied as a non-refundable tax credit (lowest rate), not a deduction.
-- US standard deduction is modeled for single filers only.
+The US follows Form 1040 for a single filer:
+
+- Employees: Social Security to the wage base, Medicare, and 0.9% Additional
+  Medicare over $200,000.
+- Contractors: self-employment tax on 92.35% of profit; half of it (not the
+  0.9%) is deducted before income tax.
+- Federal tax on income less the standard deduction.
+- State tax from the state's own starting point, deductions, exemptions,
+  brackets and credits. `UsState` in `types.ts` lists every rule the model
+  knows; a new kind of rule needs a field there and a few lines in
+  `calcState`.
+
+## Known gaps (2026-12-02)
+
+Approximate, flagged in the data and on the result:
+
+| Place                    | Why                                                                                      |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| Arizona                  | 2026 standard deduction not confirmed (azdor.gov refused requests). Previous model kept  |
+| Arkansas                 | 2026 indexed brackets not published. Uses the state's 2026 estimated-tax schedule        |
+| Colorado                 | Final 2026 rate (TABOR) not confirmed                                                    |
+| DC                       | Statute says $15,000 standard deduction, OTR's form says $16,100                         |
+| Idaho                    | 2026 zero-rate threshold not published. 2025 figure used                                 |
+| Rhode Island             | No primary source opened (tax.ri.gov refused requests). Previous flat 5.99% kept         |
+| Utah                     | 2026 taxpayer-credit base not published. 2025 figure used                                |
+| Vermont                  | Brackets preliminary; 2026 standard deduction and exemption not found. 2025 amounts used |
+| Quebec, contractors only | Revenu Québec's self-employed deduction rules not opened                                 |
+
+Verified but worth re-opening in January 2027, when final returns are out:
+Ohio (figures are from the state's draft booklet), Oregon and Maryland (two
+official documents differ by a few dollars), California (exemption credit
+phase-out threshold), Minnesota (final-draft instructions), Michigan and
+Indiana (exemption taken from withholding publications).
+
+2027 is present only for Canada outside Quebec, US federal tax, the nine
+states with no tax on wages, and Indiana, Mississippi and Montana. Add the
+other states and Quebec as they publish. Nebraska, Maine, Hawaii, Kentucky,
+Virginia and Georgia had partial or conditional 2027 figures and were left
+out.
+
+Not modelled anywhere: local taxes, state disability and paid-leave
+contributions, the QBI deduction, most low-income credits, provincial
+low-income reductions other than BC's and Ontario's, and high-income
+phase-outs of California's exemption credit.

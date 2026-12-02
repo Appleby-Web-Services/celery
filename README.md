@@ -9,7 +9,7 @@ Celery works out take-home pay from an hourly rate, a salary or a monthly retain
 ## Features
 
 - **Hourly, Salary or Retainer**: Annual gross and net income for contractors (hourly or monthly retainer) and employees (hourly or salaried)
-- **Tax Estimates**: 2026 federal + provincial/state tax brackets
+- **Tax Estimates**: federal and provincial/state income tax for 2026 and 2027, from official tables
 - **Self-Employment Taxes**: CPP (Canada) and SE tax (US) calculations
 - **Extras & Total Comp**: Bonuses, sign-on, equity, stipends, and employer match
 - **Holiday Presets**: Province/state-specific statutory holidays for CA and US
@@ -95,15 +95,14 @@ in code.
 
 ## Tax Data Sources
 
-- Canada: 2026 federal and provincial tax brackets
-- USA: 2026 federal and state tax brackets (single filer), standard deduction
-- Canada: Federal and provincial basic personal amounts (BPA)
-- Payroll taxes: CPP/EI (CA), FICA (US)
-- Self-employment: CPP/CPP2 (CA), Social Security + Medicare (US)
+- Canada: CRA payroll deductions formulas (T4127) for federal tax, CPP, EI and every province and territory except Quebec; Revenu Québec's formulas (TP-1015.F-V) for Quebec
+- USA: IRS revenue procedures and the SSA wage base for federal tax; each state's department of revenue for its brackets, deductions and exemptions (single filer)
+- Data lives in `src/data/tax/<year>.ts`. Every figure's source document is listed in `src/data/tax/sources.json`
+- A jurisdiction whose figures could not be confirmed is flagged `approximate` in the data, and the result says so
 
-Update steps and sources are in `docs/TAX_DATA_UPDATE.md`. Provincial and state brackets are approximate.
+The yearly update procedure is in `docs/TAX_DATA_UPDATE.md`.
 
-**Disclaimer**: Tax estimates are rough approximations. Assumes single filer with no deductions or credits. Consult a tax professional for accurate calculations.
+**Disclaimer**: Estimates for one person filing alone with the standard deduction. Not tax advice.
 
 ## License
 
