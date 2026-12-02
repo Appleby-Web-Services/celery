@@ -56,6 +56,7 @@ const CURRENCY_OPTIONS: { value: Currency; label: string }[] = [
 import { Pencil, Plus, X } from "lucide-react";
 import { CeleryMark } from "@/components/CeleryMark";
 import { countries, getCountry, getHolidayCount } from "@/data/holidays-2026";
+import { availableTaxYears, resolveTaxYear } from "@/data/tax";
 import {
   Select,
   SelectContent,
@@ -392,6 +393,22 @@ function App() {
     [currentState.country, updateAllScenarios],
   );
 
+  /* The tax year follows the location: every scenario uses the same one.
+     A place is offered only the years it has verified data for. */
+  const taxYears =
+    currentState.country === "OTHER"
+      ? []
+      : availableTaxYears(currentState.country, currentState.region);
+  const taxYear = resolveTaxYear(
+    currentState.country,
+    currentState.region,
+    currentState.taxYear,
+  );
+  const handleTaxYearChange = useCallback(
+    (year: string) => updateAllScenarios({ taxYear: Number(year) }),
+    [updateAllScenarios],
+  );
+
   const handleConfirmLocation = useCallback(() => {
     localStorage.setItem("celery-location-confirmed", "true");
     setLocationConfirmed(true);
@@ -507,7 +524,7 @@ function App() {
             <p>
               {currentState.country === "OTHER"
                 ? "Celery only estimates tax for the US and Canada. Elsewhere you get pay before tax."
-                : "2026 brackets, single filer. An estimate, not tax advice."}
+                : `${taxYear} brackets, single filer. An estimate, not tax advice.`}
             </p>
             <p>
               Your figures stay in your browser. Anonymous usage analytics are
@@ -700,6 +717,28 @@ function App() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>{regionItems}</SelectContent>
+                </Select>
+              )}
+              {/* Tax year, where this place has more than one */}
+              {taxYears.length > 1 && taxYear !== null && (
+                <Select
+                  value={String(taxYear)}
+                  onValueChange={handleTaxYearChange}
+                >
+                  <SelectTrigger
+                    aria-label="Tax year"
+                    data-testid="tax-year"
+                    className={`${NAV_SELECT} shrink-0 font-mono`}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {taxYears.map((year) => (
+                      <SelectItem key={year} value={String(year)}>
+                        {year}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
                 </Select>
               )}
               {/* Show currency dropdown for Other countries */}
