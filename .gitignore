@@ -45,3 +45,9 @@ logs/security/
 # happens to be sitting in the tree.
 .playwright-mcp/
 celery-*-full.png
+
+# Generated on every build or test run. They were committed once and then
+# showed up as changes after every `bun run build` and `bun run test:e2e`.
+bundle-stats.html
+playwright-report/
+test-results/
