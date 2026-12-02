@@ -14,8 +14,11 @@ import AxeBuilder from "@axe-core/playwright";
 
 const URL = process.argv[2] ?? "http://localhost:4173/";
 const VIEWPORTS = [
-  { name: "mobile", width: 393, height: 851 },
-  { name: "desktop", width: 1440, height: 900 },
+  { name: "mobile", width: 393, height: 851, dark: false },
+  { name: "desktop", width: 1440, height: 900, dark: false },
+  /* Contrast is a property of the theme, so both widths again in dark. */
+  { name: "mobile dark", width: 393, height: 851, dark: true },
+  { name: "desktop dark", width: 1440, height: 900, dark: true },
 ];
 
 /*
@@ -36,7 +39,7 @@ const REACH_TIMEOUT = 8000;
 
 async function enterCalculator(page: Page) {
   await page
-    .getByRole("button", { name: /Calculate My Salary/i })
+    .getByRole("button", { name: "Show my take-home" })
     .click({ timeout: REACH_TIMEOUT });
   await page.getByLabel("Hourly rate").waitFor({ timeout: REACH_TIMEOUT });
 }
@@ -55,7 +58,19 @@ const STATES: State[] = [
     name: "onboarding",
     reach: async (page) => {
       await page
-        .getByRole("button", { name: /Calculate My Salary/i })
+        .getByRole("button", { name: "Show my take-home" })
+        .waitFor({ timeout: REACH_TIMEOUT });
+    },
+  },
+  {
+    name: "onboarding: another country",
+    reach: async (page) => {
+      await page.getByLabel("Select country").click({ timeout: REACH_TIMEOUT });
+      await page
+        .getByRole("option", { name: "Another country" })
+        .click({ timeout: REACH_TIMEOUT });
+      await page
+        .getByLabel("Select currency")
         .waitFor({ timeout: REACH_TIMEOUT });
     },
   },
@@ -64,17 +79,17 @@ const STATES: State[] = [
     name: "calculator: work schedule open",
     reach: openSection(/Work schedule/i),
   },
-  { name: "calculator: taxes open", reach: openSection(/^Taxes$/) },
+  { name: "calculator: brackets open", reach: openSection(/^Show brackets$/) },
   { name: "calculator: extras open", reach: openSection(/^Extras/) },
   {
     name: "calculator: employee salary",
     reach: async (page) => {
       await enterCalculator(page);
       await page
-        .getByRole("button", { name: "Employee" })
+        .getByRole("radio", { name: "Employee" })
         .click({ timeout: REACH_TIMEOUT });
       await page
-        .getByRole("button", { name: "Salary", exact: true })
+        .getByRole("radio", { name: "Salary", exact: true })
         .click({ timeout: REACH_TIMEOUT });
       await page
         .getByLabel("Annual salary")
@@ -119,9 +134,17 @@ for (const vp of VIEWPORTS) {
   for (const state of STATES) {
     const ctx = await browser.newContext({
       viewport: { width: vp.width, height: vp.height },
+      colorScheme: vp.dark ? "dark" : "light",
     });
     /* A scan is not a visit. Keep it out of the production analytics. */
     await ctx.route(/posthog\.com/, (route) => route.abort());
+    /* Nor does it depend on the network: fixed exchange rates. */
+    await ctx.route(/api\.frankfurter\.dev/, (route) =>
+      route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ base: "USD", rates: { CAD: 1.4, EUR: 0.9 } }),
+      }),
+    );
     const page = await ctx.newPage();
     const label = `${vp.name} / ${state.name}`;
 

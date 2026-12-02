@@ -1,24 +1,14 @@
-import { test, expect, type Page } from "@playwright/test";
+import {
+  test,
+  expect,
+  finishOnboarding,
+  FRANKFURTER,
+  type Page,
+} from "./fixtures";
 
 /* A US browser throughout, so "a location that differs from the locale"
    means Canada. */
 test.use({ locale: "en-US", timezoneId: "America/Los_Angeles" });
-
-const FRANKFURTER = /api\.frankfurter\.dev/;
-
-async function mockRates(page: Page) {
-  await page.route(FRANKFURTER, (route) =>
-    route.fulfill({
-      contentType: "application/json",
-      body: JSON.stringify({ base: "USD", rates: { CAD: 1.4, EUR: 0.9 } }),
-    }),
-  );
-}
-
-async function finishOnboarding(page: Page) {
-  await page.getByRole("button", { name: /Calculate My Salary/i }).click();
-  await expect(page.getByLabel("Hourly rate")).toBeVisible();
-}
 
 /** A headline figure of the results card, as assistive tech reads it. */
 async function exactFigure(
@@ -134,16 +124,14 @@ test.describe("calculator", () => {
     await page.goto("/");
     await finishOnboarding(page);
 
-    await page.getByRole("button", { name: "Employee" }).click();
-    await page.getByRole("button", { name: "Salary", exact: true }).click();
+    await page.getByRole("radio", { name: "Employee" }).click();
+    await page.getByRole("radio", { name: "Salary", exact: true }).click();
 
     await expect(page.getByLabel("Annual salary")).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Employee" })).toBeChecked();
     await expect(
-      page.getByRole("button", { name: "Employee" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    await expect(
-      page.getByRole("button", { name: "Contractor" }),
-    ).toHaveAttribute("aria-pressed", "false");
+      page.getByRole("radio", { name: "Contractor" }),
+    ).not.toBeChecked();
   });
 
   test("a $100,000 salary reads as exactly $100,000 gross, here and in Compare", async ({
@@ -151,27 +139,27 @@ test.describe("calculator", () => {
   }) => {
     await page.goto("/");
     await finishOnboarding(page);
-    await page.getByRole("button", { name: "Employee" }).click();
-    await page.getByRole("button", { name: "Salary", exact: true }).click();
+    await page.getByRole("radio", { name: "Employee" }).click();
+    await page.getByRole("radio", { name: "Salary", exact: true }).click();
 
     await page.getByLabel("Annual salary").fill("100000");
     // No waiting for the number animation: the exact figure is there at once
     expect(await exactFigure(page, "gross")).toBe("$100,000 USD");
-    // ...and the animated digits land on it too
-    await expect(page.getByTestId("result-gross")).toContainText(
-      "$100,000 USD/year",
-    );
+    // ...and the animated digits land on it too. The stub prints the bare
+    // amount; the currency is on the take-home line.
+    await expect(
+      page.getByTestId("result-gross").locator('[aria-hidden="true"]').last(),
+    ).toHaveText("$100,000");
 
     await page.getByRole("button", { name: "Compare", exact: true }).click();
-    await expect(page.getByTestId("compare-gross").first()).toHaveText(
-      "$100,000 USD",
-    );
+    const compareGross = page.getByTestId("compare-gross").first();
+    await expect(compareGross).toHaveAttribute("data-value", "$100,000 USD");
+    await expect(compareGross).toHaveText("$100,000");
   });
 
   test("Compare shows the calculator's numbers when pay and home currency differ", async ({
     page,
   }) => {
-    await mockRates(page);
     await page.goto("/");
     await page.getByLabel("Select country").click();
     await page.getByRole("option", { name: /Canada/ }).click();
@@ -188,9 +176,15 @@ test.describe("calculator", () => {
     expect(gross).toBe("$140,560 CAD");
 
     await page.getByRole("button", { name: "Compare", exact: true }).click();
-    const card = page.getByTestId("compare-card").first();
-    await expect(card.getByTestId("compare-gross")).toHaveText(gross);
-    await expect(card.getByTestId("compare-net")).toHaveText(net);
+    // Compare is one table now; the first scenario is its first column
+    await expect(page.getByTestId("compare-gross").first()).toHaveAttribute(
+      "data-value",
+      gross,
+    );
+    await expect(page.getByTestId("compare-net").first()).toHaveAttribute(
+      "data-value",
+      net,
+    );
   });
 
   test("says so when exchange rates are only approximate", async ({ page }) => {

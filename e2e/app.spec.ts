@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, finishOnboarding } from './fixtures';
 
 test.describe('Celery Calculator', () => {
   test.beforeEach(async ({ page }) => {
@@ -12,7 +12,7 @@ test.describe('Celery Calculator', () => {
 
   test('calculates salary from hourly rate', async ({ page }) => {
     // A first visit lands on the location screen; the calculator is behind it
-    await page.getByRole('button', { name: /Calculate My Salary/i }).click();
+    await finishOnboarding(page);
 
     // Find the hourly rate input and enter a value
     const hourlyInput = page.getByLabel(/hourly rate/i);
@@ -43,7 +43,7 @@ test.describe('Celery Calculator', () => {
   });
 
   test('persists values on reload', async ({ page }) => {
-    await page.getByRole('button', { name: /Calculate My Salary/i }).click();
+    await finishOnboarding(page);
 
     const hourlyInput = page.getByLabel(/hourly rate/i);
     await hourlyInput.fill('75');
