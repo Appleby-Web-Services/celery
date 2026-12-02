@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, finishOnboarding } from './fixtures';
 
 test.describe('Celery Calculator', () => {
   test.beforeEach(async ({ page }) => {
@@ -11,8 +11,11 @@ test.describe('Celery Calculator', () => {
   });
 
   test('calculates salary from hourly rate', async ({ page }) => {
+    // A first visit lands on the location screen; the calculator is behind it
+    await finishOnboarding(page);
+
     // Find the hourly rate input and enter a value
-    const hourlyInput = page.getByLabel(/hourly/i);
+    const hourlyInput = page.getByLabel(/hourly rate/i);
     await hourlyInput.fill('50');
 
     // Verify calculation appears - look for any currency formatted number
@@ -40,7 +43,9 @@ test.describe('Celery Calculator', () => {
   });
 
   test('persists values on reload', async ({ page }) => {
-    const hourlyInput = page.getByLabel(/hourly/i);
+    await finishOnboarding(page);
+
+    const hourlyInput = page.getByLabel(/hourly rate/i);
     await hourlyInput.fill('75');
 
     // Reload the page

@@ -1,4 +1,4 @@
-import { test, expect, Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 // Helper: seed localStorage to skip onboarding and set up a clean scenario
 async function setupCalculator(
@@ -190,10 +190,9 @@ test.describe("Main calculator flows", () => {
     // Fresh state — no localStorage
     await page.goto("/");
 
-    await expect(
-      page.getByRole("heading", { name: /get started/i }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: /Calculate My Salary/i }).click();
+    // One sentence to finish, then straight in
+    await expect(page.getByText(/I pay tax in/)).toBeVisible();
+    await page.getByRole("button", { name: "Show my take-home" }).click();
 
     // Calculator should now be visible
     await expect(page.getByText(/Gross/i)).toBeVisible();
@@ -255,29 +254,27 @@ test.describe("Main calculator flows", () => {
   test("switching employment types", async ({ page }) => {
     await setupCalculator(page);
 
-    // Switch to Retainer
-    await page.getByRole("button", { name: "Retainer" }).click();
+    // The employment type is a radio group now, not a row of toggle buttons
+    await page.getByRole("radio", { name: "Retainer" }).click();
+    await expect(page.getByLabel("Monthly retainer")).toBeVisible();
     await assertNoNaN(page);
 
-    // Switch to Employee
-    await page.getByRole("button", { name: "Employee" }).click();
+    await page.getByRole("radio", { name: "Employee" }).click();
     await assertNoNaN(page);
 
-    // Switch to Salary
-    await page.getByRole("button", { name: "Salary" }).click();
+    await page.getByRole("radio", { name: "Salary" }).click();
+    await expect(page.getByLabel("Annual salary")).toBeVisible();
     await assertNoNaN(page);
 
-    // Switch back to Contractor
-    await page.getByRole("button", { name: "Contractor" }).click();
+    await page.getByRole("radio", { name: "Contractor" }).click();
+    await expect(page.getByLabel("Hourly rate")).toBeVisible();
     await assertNoNaN(page);
   });
 
   test("switching countries", async ({ page }) => {
     await setupCalculator(page);
 
-    // Find the country combobox (first one in the "My location" section)
-    const locationSection = page.getByText("My location").locator("..");
-    const countryCombobox = locationSection.getByRole("combobox").first();
+    const countryCombobox = page.getByLabel("Country");
 
     // Switch to Canada
     await countryCombobox.click();
@@ -286,7 +283,7 @@ test.describe("Main calculator flows", () => {
 
     // Switch to Other
     await countryCombobox.click();
-    await page.getByRole("option", { name: /Other/i }).click();
+    await page.getByRole("option", { name: "Another country" }).click();
     await assertNoNaN(page);
 
     // Switch to US

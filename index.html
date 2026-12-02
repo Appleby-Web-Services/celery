@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Celery - Salary Calculator</title>
+    <title>Celery: take-home pay calculator, contractor vs employee</title>
     <meta
       name="description"
-      content="Calculate your annual take-home pay and total compensation. Convert hourly rate to annual compensation with tax estimates for Canada and USA. Works offline."
+      content="Work out take-home pay as a contractor or an employee, for every US state and Canadian province. 2026 tax estimates. Your figures stay in your browser."
     />
     <meta
       name="keywords"
-      content="salary calculator, hourly to annual, take home pay, tax calculator, income calculator"
+      content="salary calculator, contractor vs employee, take home pay, hourly to salary, tax calculator"
     />
     <meta name="author" content="Andrew Appleby" />
 
@@ -36,7 +36,16 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <!-- PWA -->
-    <meta name="theme-color" content="#3d7a4a" />
+    <meta
+      name="theme-color"
+      content="#fbf9f5"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#071009"
+      media="(prefers-color-scheme: dark)"
+    />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
       name="apple-mobile-web-app-status-bar-style"
@@ -46,25 +55,35 @@
     <!-- manifest injected by vite-plugin-pwa -->
 
     <!-- Open Graph -->
-    <meta property="og:title" content="Celery - Salary Calculator" />
+    <meta
+      property="og:title"
+      content="Celery. Salary calculator, spelled wrong on purpose."
+    />
     <meta
       property="og:description"
-      content="Calculate your annual take-home pay and total compensation. Hourly rate to annual compensation with tax estimates for Canada and USA."
+      content="$85/hr comes to $104,765 take-home for a contractor in California. Try your own rate, as a contractor or an employee, in any US state or Canadian province."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://celery.info/" />
     <meta property="og:image" content="https://celery.info/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A pay stub: $85 an hour as a California contractor leaves $104,765 take-home a year."
+    />
     <meta property="og:site_name" content="Celery" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Celery - Salary Calculator" />
+    <meta
+      name="twitter:title"
+      content="Celery. Salary calculator, spelled wrong on purpose."
+    />
     <meta
       name="twitter:description"
-      content="Calculate your annual take-home pay and total compensation. Hourly rate to annual compensation with tax estimates."
+      content="$85/hr comes to $104,765 take-home for a contractor in California. Try your own rate."
     />
     <meta name="twitter:image" content="https://celery.info/og-image.png" />
 
@@ -78,7 +97,7 @@
             "@id": "https://celery.info/#website",
             "url": "https://celery.info/",
             "name": "Celery",
-            "description": "Salary calculator for converting hourly rates to annual compensation",
+            "description": "Take-home pay calculator for contractors and employees in the US and Canada",
             "publisher": {
               "@id": "https://celery.info/#organization"
             }
@@ -86,7 +105,8 @@
           {
             "@type": "WebApplication",
             "@id": "https://celery.info/#app",
-            "name": "Celery - Salary Calculator",
+            "name": "Celery",
+            "description": "Work out take-home pay as a contractor or an employee. Your figures stay in your browser; anonymous usage analytics are collected.",
             "url": "https://celery.info/",
             "applicationCategory": "FinanceApplication",
             "operatingSystem": "Any",
@@ -96,12 +116,13 @@
               "priceCurrency": "USD"
             },
             "featureList": [
-              "Hourly to annual salary conversion",
-              "Tax estimates for USA and Canada",
-              "Total compensation extras (bonus, equity, stipends)",
-              "Multiple currency support",
+              "Contractor and employee take-home pay, side by side",
+              "2026 tax estimates for every US state and Canadian province",
+              "Bonus, stipend, employer match and equity",
+              "Pay in one currency, tax in another",
+              "A pay stub you can copy as an image",
               "Works offline (PWA)",
-              "Privacy-focused (no data collection)"
+              "Your figures stay in your browser; anonymous usage analytics are collected"
             ]
           },
           {

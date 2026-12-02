@@ -33,6 +33,16 @@ export function initAnalytics() {
            heaviest add-ons and neither is used by this site. */
         disable_surveys: true,
         capture_dead_clicks: false,
+        /* Autocapture records that something was clicked, never what it
+           said. Without these two flags a click sends the element's text
+           and attributes, which here means a tab named "$123/hr in
+           California" or a row of the pay stub. The privacy copy promises
+           figures stay in the browser; tools/audit-analytics.ts holds the
+           build to that. */
+        mask_all_text: true,
+        mask_all_element_attributes: true,
+        /* Never record sessions, whatever the PostHog project is set to. */
+        disable_session_recording: true,
       });
       posthog = ph;
       for (const [event, properties] of pending) ph.capture(event, properties);
@@ -58,3 +68,41 @@ export function trackEvent(
   if (posthog) posthog.capture(event, properties);
   else pending.push([event, properties]);
 }
+
+/*
+  Named product events.
+
+  Properties are deliberately coarse: which country and what kind of
+  employment, never a rate, a salary, a region or a scenario name.
+
+  Autocapture is masked in initAnalytics above, so a click is recorded as a
+  tag name and CSS classes with no text and no attributes. The scenario tabs
+  and the pay stub also carry `ph-no-capture`, which drops clicks on them
+  altogether.
+*/
+interface CoarseContext {
+  country: string;
+  employmentType: string;
+  currency: string;
+}
+
+const coarse = ({ country, employmentType }: CoarseContext) => ({
+  country,
+  employment_type: employmentType,
+});
+
+export const analytics = {
+  onboardingCompleted: (state: CoarseContext) =>
+    trackEvent("onboarding_completed", coarse(state)),
+  calculationChanged: (state: CoarseContext) =>
+    trackEvent("calculation_changed", coarse(state)),
+  scenarioAdded: (scenarioCount: number) =>
+    trackEvent("scenario_added", { scenario_count: scenarioCount }),
+  compareOpened: (scenarioCount: number) =>
+    trackEvent("compare_opened", { scenario_count: scenarioCount }),
+  currencySwitched: (state: CoarseContext) =>
+    trackEvent("currency_switched", {
+      ...coarse(state),
+      currency: state.currency,
+    }),
+};

@@ -96,6 +96,8 @@ export interface HistoricalRate {
 export interface SavedScenario {
   id: string;
   name: string;
+  /** Set once the user renames the scenario; auto-naming then leaves it be. */
+  nameIsCustom?: boolean;
   state: CalculatorState;
   createdAt: number;
   updatedAt: number;
