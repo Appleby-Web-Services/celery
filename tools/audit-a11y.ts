@@ -79,7 +79,18 @@ const STATES: State[] = [
     name: "calculator: work schedule open",
     reach: openSection(/Work schedule/i),
   },
-  { name: "calculator: brackets open", reach: openSection(/^Show brackets$/) },
+  {
+    name: "calculator: brackets open",
+    reach: async (page) => {
+      await enterCalculator(page);
+      await page
+        .getByRole("button", { name: "Show brackets" })
+        .click({ timeout: REACH_TIMEOUT });
+      await page
+        .getByRole("button", { name: "Hide brackets" })
+        .waitFor({ timeout: REACH_TIMEOUT });
+    },
+  },
   { name: "calculator: extras open", reach: openSection(/^Extras/) },
   {
     name: "calculator: employee salary",

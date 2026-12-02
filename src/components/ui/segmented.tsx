@@ -110,7 +110,7 @@ export function Segmented<T extends string>({
               size === "sm" ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-sm",
               checked
                 ? "text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground",
+                : "text-secondary-foreground hover:text-foreground",
             )}
           >
             {option.label}
