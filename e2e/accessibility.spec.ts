@@ -16,6 +16,8 @@ test.describe('Accessibility', () => {
   });
 
   test('calculator and compare views have no detectable issues', async ({ page }) => {
+    // Five full axe scans; on a busy machine that outruns the default 30s
+    test.slow();
     await page.goto('/');
     await finishOnboarding(page);
 
