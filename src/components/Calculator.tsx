@@ -524,6 +524,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                             min={0}
                             max={60}
                             value={state.ptoDays || ""}
+                            placeholder="0"
                             onChange={(e) =>
                               updateState({
                                 ptoDays: parseInt(e.target.value) || 0,
@@ -546,6 +547,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                             min={0}
                             max={30}
                             value={state.sickDays || ""}
+                            placeholder="0"
                             onChange={(e) =>
                               updateState({
                                 sickDays: parseInt(e.target.value) || 0,
@@ -622,6 +624,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       type="number"
                       min={0}
                       value={state.annualBonus || ""}
+                      placeholder="0"
                       onChange={(e) =>
                         updateState({
                           annualBonus: parseFloat(e.target.value) || 0,
@@ -675,6 +678,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       type="number"
                       min={0}
                       value={state.signOnBonus || ""}
+                      placeholder="0"
                       onChange={(e) =>
                         updateState({
                           signOnBonus: parseFloat(e.target.value) || 0,
@@ -751,6 +755,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       type="number"
                       min={0}
                       value={state.stipendAnnual || ""}
+                      placeholder="0"
                       onChange={(e) =>
                         updateState({
                           stipendAnnual: parseFloat(e.target.value) || 0,
@@ -804,6 +809,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       type="number"
                       min={0}
                       value={state.employerMatchAnnual || ""}
+                      placeholder="0"
                       onChange={(e) =>
                         updateState({
                           employerMatchAnnual: parseFloat(e.target.value) || 0,
@@ -886,6 +892,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                         type="number"
                         min={0}
                         value={state.equityAnnualValue || ""}
+                        placeholder="0"
                         onChange={(e) =>
                           updateState({
                             equityAnnualValue: parseFloat(e.target.value) || 0,
@@ -911,6 +918,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                           type="number"
                           min={0}
                           value={state.equityGrantValue || ""}
+                          placeholder="0"
                           onChange={(e) =>
                             updateState({
                               equityGrantValue: parseFloat(e.target.value) || 0,
