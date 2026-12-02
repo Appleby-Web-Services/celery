@@ -1,0 +1,1695 @@
+{
+  "_about": "Where every figure in src/data/tax/<year>.ts came from. `sources` are documents; `jurisdictions[year][country][code]` lists which documents a jurisdiction's figures were taken from and what was taken. Checked by src/data/tax/data.test.ts. All documents were opened on the `accessed` date. State documents were read by research sub-agents working to docs/TAX_DATA_UPDATE.md; `accessedVia` records any document that was not read from its live official URL.",
+  "accessed": "2026-12-02",
+  "sources": {
+    "cra-t4127-122": {
+      "title": "T4127 Payroll Deductions Formulas, 122nd Edition, effective January 1, 2026 (T4127(E) Rev. 26 (25/12))",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html",
+      "published": "2025-12",
+      "accessed": "2026-12-02",
+      "accessedVia": "web.archive.org snapshot 20260331183923; the live URL now serves the 124th edition"
+    },
+    "cra-t4127-123": {
+      "title": "T4127 Payroll Deductions Formulas, 123rd Edition, effective July 1, 2026 (T4127(E) Rev. 26 (26/06))",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html",
+      "published": "2026-06",
+      "accessed": "2026-12-02",
+      "accessedVia": "web.archive.org snapshot 20261101171420; the live URL returned 404 on 2026-12-02"
+    },
+    "cra-t4127-124": {
+      "title": "T4127 Payroll Deductions Formulas, 124th Edition, effective January 1, 2027 (T4127(E) Rev. 27 (26/11))",
+      "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html",
+      "published": "2026-11",
+      "accessed": "2026-12-02",
+      "accessedVia": "English text from web.archive.org snapshot 20261128164803 (the English URL returned 404 on 2026-12-02); every figure checked against the live French edition, T4127(F) Rév. 27 (26/11), at https://www.canada.ca/fr/agence-revenu/services/formulaires-publications/retenues-paie/t4127-formules-calcul-retenues-paie/t4127-jan/t4127-jan-formules-calcul-informatise-retenues-paie.html"
+    },
+    "cra-cpp-rates": {
+      "title": "CPP contribution rates, maximums and exemptions (CRA)",
+      "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html",
+      "published": "Date modified 2026-11-09",
+      "accessed": "2026-12-02"
+    },
+    "cra-schedule-8": {
+      "title": "Schedule 8, Canada Pension Plan Contributions and Overpayment (5000-S8 E (25)), Part 4",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+      "published": "2025 tax year form",
+      "accessed": "2026-12-02"
+    },
+    "cra-schedule-10": {
+      "title": "Schedule 10, Employment Insurance and Provincial Parental Insurance Plan Premiums (5005-S10 E (25)), Part A",
+      "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5005-s10/5005-s10-25e.pdf",
+      "published": "2025 tax year form",
+      "accessed": "2026-12-02"
+    },
+    "rq-tp1015f-2026": {
+      "title": "Revenu Québec, Formulas to Calculate Source Deductions and Contributions, TP-1015.F-V (2026-01)",
+      "url": "https://www.revenuquebec.ca/documents/en/formulaires/tp/TP-1015.F-V(2026-01).pdf",
+      "published": "2026-01 (reflects announcements to 2025-11-25)",
+      "accessed": "2026-12-02",
+      "accessedVia": "web.archive.org snapshot 20261004045809; revenuquebec.ca refuses automated requests"
+    },
+    "qc-qpip-rates": {
+      "title": "Gouvernement du Québec, Taux de cotisations au Régime québécois d'assurance parentale (RQAP)",
+      "url": "https://www.quebec.ca/entreprises-et-travailleurs-autonomes/administrer-gerer/embauche-gestion-personnel/assurance-parentale/taux-cotisations",
+      "published": "Last updated 2026-03-19",
+      "accessed": "2026-12-02"
+    },
+    "irs-rp-2025-32": {
+      "title": "IRS Revenue Procedure 2025-32 (tax year 2026 inflation adjustments)",
+      "url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+      "published": "2025-10-09",
+      "accessed": "2026-12-02"
+    },
+    "irs-rp-2026-35": {
+      "title": "IRS Revenue Procedure 2026-35 (tax year 2027 inflation adjustments)",
+      "url": "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+      "published": "2026-11-05",
+      "accessed": "2026-12-02"
+    },
+    "ssa-cbb": {
+      "title": "SSA Office of the Chief Actuary, Contribution and Benefit Base",
+      "url": "https://www.ssa.gov/oact/cola/cbb.html",
+      "published": "Table through 2027",
+      "accessed": "2026-12-02",
+      "accessedVia": "web.archive.org snapshot 20261201050510; ssa.gov refuses automated requests"
+    },
+    "irs-tc751": {
+      "title": "IRS Topic no. 751, Social Security and Medicare withholding rates",
+      "url": "https://www.irs.gov/taxtopics/tc751",
+      "published": "Reviewed 2026-11-09",
+      "accessed": "2026-12-02"
+    },
+    "irs-tc554": {
+      "title": "IRS Topic no. 554, Self-employment tax",
+      "url": "https://www.irs.gov/taxtopics/tc554",
+      "published": "Reviewed 2026-11-09",
+      "accessed": "2026-12-02"
+    },
+    "irs-tc560": {
+      "title": "IRS Topic no. 560, Additional Medicare Tax",
+      "url": "https://www.irs.gov/taxtopics/tc560",
+      "published": "Reviewed 2026-11-25",
+      "accessed": "2026-12-02"
+    },
+    "irs-se-tax": {
+      "title": "IRS, Self-employment tax (Social Security and Medicare taxes)",
+      "url": "https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes",
+      "published": "Reviewed 2026-11-27",
+      "accessed": "2026-12-02"
+    },
+    "us-ak-none": {
+      "title": "Alaska Department of Revenue, Tax Division, Personal Income Tax FAQ",
+      "url": "https://tax.alaska.gov/programs/programs/index.aspx?10001",
+      "published": "undated",
+      "accessed": "2026-12-02"
+    },
+    "us-fl-none": {
+      "title": "Florida Department of Revenue FAQ 1307",
+      "url": "https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1307&IsDlg=1",
+      "published": "undated",
+      "accessed": "2026-12-02"
+    },
+    "us-nv-none": {
+      "title": "Nevada Department of Taxation, Income Tax in Nevada",
+      "url": "https://tax.nv.gov/about-nevada-department-of-taxation/income-tax-in-nevada",
+      "published": "undated, footer 2026",
+      "accessed": "2026-12-02"
+    },
+    "us-nh-none": {
+      "title": "New Hampshire RSA Chapter 77, Taxation of Incomes",
+      "url": "https://gc.nh.gov/rsa/html/V/77/77-mrg.htm",
+      "published": "current statute",
+      "accessed": "2026-12-02"
+    },
+    "us-sd-none": {
+      "title": "South Dakota Department of Revenue, Individuals, Taxes",
+      "url": "https://dor.sd.gov/individuals/taxes/",
+      "published": "undated, footer 2026",
+      "accessed": "2026-12-02"
+    },
+    "us-tn-none": {
+      "title": "Tennessee Department of Revenue, Hall Income Tax",
+      "url": "https://www.tn.gov/revenue/taxes/hall-income-tax.html",
+      "published": "undated",
+      "accessed": "2026-12-02"
+    },
+    "us-tx-none": {
+      "title": "Office of the Texas Governor, Why Texas",
+      "url": "https://gov.texas.gov/business/page/why-texas",
+      "published": "undated, footer 2026",
+      "accessed": "2026-12-02"
+    },
+    "us-wa-none": {
+      "title": "Washington Department of Revenue, Income tax",
+      "url": "https://dor.wa.gov/taxes-rates/income-tax",
+      "published": "undated",
+      "accessed": "2026-12-02"
+    },
+    "us-wy-none": {
+      "title": "Wyoming Business Council, Business Resources",
+      "url": "https://wyomingbusiness.org/?p=1222",
+      "published": "undated, footer 2025",
+      "accessed": "2026-12-02"
+    },
+    "us-al-2026-1": {
+      "title": "Alabama DOR, Withholding Tax Tables and Instructions for Employers",
+      "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/whbooklet_0126.pdf",
+      "published": "Revised January 2026",
+      "accessed": "2026-12-02"
+    },
+    "us-al-2026-2": {
+      "title": "Alabama 2025 Form 40 Booklet",
+      "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "published": "Tax year 2025",
+      "accessed": "2026-12-02"
+    },
+    "us-az-2026-1": {
+      "title": "A.R.S. 43-1041, Optional standard deduction",
+      "url": "https://www.azleg.gov/ars/43/01041.htm",
+      "published": "current statute",
+      "accessed": "2026-12-02"
+    },
+    "us-az-2026-2": {
+      "title": "A.R.S. 43-1011",
+      "url": "https://www.azleg.gov/ars/43/01011.01.htm",
+      "published": "current statute",
+      "accessed": "2026-12-02"
+    },
+    "us-ar-2026-1": {
+      "title": "Arkansas DFA, 2026 AR1000ES Estimated Tax Declaration Vouchers and Instructions",
+      "url": "https://www.dfa.arkansas.gov/wp-content/uploads/2026_Final_AR1000ES_2.pdf",
+      "published": "Rate schedule revised 2026-05-06",
+      "accessed": "2026-12-02"
+    },
+    "us-ar-2026-2": {
+      "title": "Arkansas DFA, 2025 Indexed Tax Brackets",
+      "url": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_TaxBrackets.pdf",
+      "published": "Tax year 2025",
+      "accessed": "2026-12-02"
+    },
+    "us-ca-2026-1": {
+      "title": "California FTB, Tax News October 2026, 2026 Indexing",
+      "url": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+      "published": "October 2026",
+      "accessed": "2026-12-02",
+      "accessedVia": "Fetched with a browser user-agent because ftb.ca.gov refuses the default fetcher"
+    },
+    "us-ca-2026-2": {
+      "title": "California FTB, 2026 Instructions for Form 540-ES",
+      "url": "https://www.ftb.ca.gov/forms/2026/2026-540-es-instructions.html",
+      "published": "2026",
+      "accessed": "2026-12-02"
+    },
+    "us-co-2026-1": {
+      "title": "Colorado DR 0104EP 2026, Estimated Income Tax Payment Form",
+      "url": "https://tax.colorado.gov/sites/default/files/documents/DR_0104EP_2026.pdf",
+      "published": "2025-06-10",
+      "accessed": "2026-12-02"
+    },
+    "us-co-2026-2": {
+      "title": "Colorado DOR, Individual Income Tax Guide",
+      "url": "https://tax.colorado.gov/individual-income-tax-guide",
+      "published": "January 2026",
+      "accessed": "2026-12-02"
+    },
+    "us-ct-2026-1": {
+      "title": "Connecticut DRS, Form CT-1040ES 2026",
+      "url": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct1040es-flat0126.pdf",
+      "published": "Rev. 01/26",
+      "accessed": "2026-12-02"
+    },
+    "us-de-2026-1": {
+      "title": "Delaware Division of Revenue, Form PIT-EST Instructions 2026",
+      "url": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-EST_Instructions_2026-01.pdf",
+      "published": "Revised 2025-11-10",
+      "accessed": "2026-12-02"
+    },
+    "us-dc-2026-1": {
+      "title": "DC OTR, 2026 D-40ES Estimated Payment for Individual Income Tax",
+      "url": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2026_D40ES_Book_wLinks04012026.pdf",
+      "published": "Rev. 03/2026",
+      "accessed": "2026-12-02"
+    },
+    "us-dc-2026-2": {
+      "title": "D.C. Code 47-1801.04",
+      "url": "https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04",
+      "published": "Amended by D.C. Law 26-189, 2026-10-02",
+      "accessed": "2026-12-02"
+    },
+    "us-ga-2026-1": {
+      "title": "Georgia HB 463 (2026), as passed",
+      "url": "https://www.legis.ga.gov/api/legislation/document/20252026/249080",
+      "published": "2026 session",
+      "accessed": "2026-12-02"
+    },
+    "us-ga-2026-2": {
+      "title": "Georgia DOR, Employer's Withholding Tax Guide 2026 (revised September 2026)",
+      "url": "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-september-2026/download",
+      "published": "September 2026",
+      "accessed": "2026-12-02"
+    },
+    "us-hi-2026-1": {
+      "title": "Hawaii DOTAX, Tax Facts 2019-3, Estimated Income Tax for Individuals",
+      "url": "https://files.hawaii.gov/tax/legal/taxfacts/tf2019-3.pdf",
+      "published": "Revised February 2026",
+      "accessed": "2026-12-02"
+    },
+    "us-hi-2026-2": {
+      "title": "Hawaii DOTAX Announcement No. 2026-06",
+      "url": "https://files.hawaii.gov/tax/news/announce/ann26-06.pdf",
+      "published": "2026-07-31",
+      "accessed": "2026-12-02"
+    },
+    "us-id-2026-1": {
+      "title": "Idaho State Tax Commission, Individual Income Tax Rate Schedule",
+      "url": "https://tax.idaho.gov/taxes/income-tax/individual-income/individual-income-tax-rate-schedule/",
+      "published": "Latest year shown: 2025",
+      "accessed": "2026-12-02"
+    },
+    "us-id-2026-2": {
+      "title": "Idaho State Tax Commission, Table for Percentage Computation Method of Withholding (EPB00744)",
+      "url": "https://tax.idaho.gov/wp-content/uploads/pubs/EPB00744/EPB00744_07-23-2026.pdf",
+      "published": "2026-07-23",
+      "accessed": "2026-12-02"
+    },
+    "us-il-2026-1": {
+      "title": "Illinois DOR, Informational Bulletin FY 2026-15",
+      "url": "https://tax.illinois.gov/research/publications/bulletins/fy-2026-15.html",
+      "published": "December 2025",
+      "accessed": "2026-12-02"
+    },
+    "us-il-2026-2": {
+      "title": "Illinois DOR, 2026 IL-1040-ES",
+      "url": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-es.pdf",
+      "published": "R-09/26",
+      "accessed": "2026-12-02"
+    },
+    "us-in-2026-1": {
+      "title": "Indiana DOR, Rates, Fees and Penalties",
+      "url": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/",
+      "published": "current page",
+      "accessed": "2026-12-02"
+    },
+    "us-in-2026-2": {
+      "title": "Indiana DOR, Departmental Notice #1",
+      "url": "https://www.in.gov/dor/files/dn01.pdf",
+      "published": "Effective 2026-10-01",
+      "accessed": "2026-12-02"
+    },
+    "us-ia-2026-1": {
+      "title": "Iowa DOR, 2026 IA 1040ES Instructions",
+      "url": "https://revenue.iowa.gov/media/2725/download?inline=",
+      "published": "2025-08-29",
+      "accessed": "2026-12-02"
+    },
+    "us-ia-2026-2": {
+      "title": "Iowa DOR, 2025 IA 1040 Expanded Instructions",
+      "url": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "published": "Tax year 2025",
+      "accessed": "2026-12-02"
+    },
+    "us-ks-2026-1": {
+      "title": "Kansas DOR, 2026 K-40ES",
+      "url": "https://ksrevenue.gov/pdf/k-40es26.pdf",
+      "published": "2026",
+      "accessed": "2026-12-02"
+    },
+    "us-ks-2026-2": {
+      "title": "K.S.A. 79-32,121",
+      "url": "https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0121.html",
+      "published": "current",
+      "accessed": "2026-12-02"
+    },
+    "us-ky-2026-1": {
+      "title": "Kentucky DOR Announces 2026 Standard Deduction",
+      "url": "https://revenue.ky.gov/News/Pages/Kentucky-DOR-Announces-2026-Standard-Deduction.aspx",
+      "published": "2025-09-04",
+      "accessed": "2026-12-02"
+    },
+    "us-ky-2026-2": {
+      "title": "KRS 141.020",
+      "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56339",
+      "published": "Effective 2025-06-27",
+      "accessed": "2026-12-02"
+    },
+    "us-la-2026-1": {
+      "title": "Louisiana DOR, Revenue Information Bulletin 26-019",
+      "url": "https://dam.ldr.la.gov/lawspolicies/RIB%2026-019.pdf",
+      "published": "2026-09-28",
+      "accessed": "2026-12-02"
+    },
+    "us-la-2026-2": {
+      "title": "Louisiana DOR, Revenue Information Bulletin 25-012",
+      "url": "https://dam.ldr.la.gov/lawspolicies/RIB-25-012-Louisiana-Individual-Income-Tax-Reform-1.pdf",
+      "published": "2025-03-07",
+      "accessed": "2026-12-02"
+    },
+    "us-me-2026-1": {
+      "title": "Maine Revenue Services, 2026 Individual Income Tax Rates",
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "published": "Revised 2026-05-20",
+      "accessed": "2026-12-02"
+    },
+    "us-me-2026-2": {
+      "title": "Maine Revenue Services, 2026 Form 1040ES-ME",
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/26_1040es_fillable.pdf",
+      "published": "Revised July 2026",
+      "accessed": "2026-12-02"
+    },
+    "us-md-2026-1": {
+      "title": "Md. Tax-General 10-105",
+      "url": "https://mgaleg.maryland.gov/2026RS/Statute_Web/gtg/10-105.pdf",
+      "published": "2026 statute",
+      "accessed": "2026-12-02"
+    },
+    "us-md-2026-2": {
+      "title": "Maryland Comptroller, 2026 Employer Withholding Guide",
+      "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/withholding/2026/withholding-guide.pdf",
+      "published": "2026",
+      "accessed": "2026-12-02"
+    },
+    "us-md-2026-3": {
+      "title": "Maryland Comptroller, Payment Voucher Worksheet (PVW) for 2026 estimated tax",
+      "url": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/worksheets/2025-PV-Worksheet.pdf",
+      "published": "Issued with 2025 forms",
+      "accessed": "2026-12-02"
+    },
+    "us-ma-2026-1": {
+      "title": "Massachusetts DOR, Massachusetts Tax Rates",
+      "url": "https://www.mass.gov/info-details/massachusetts-tax-rates",
+      "published": "Updated 2025-12-30",
+      "accessed": "2026-12-02",
+      "accessedVia": "web.archive.org snapshot of the official page; the live site refuses automated requests"
+    },
+    "us-ma-2026-2": {
+      "title": "Massachusetts DOR, Personal Income Tax Exemptions",
+      "url": "https://www.mass.gov/info-details/personal-income-tax-exemptions",
+      "published": "Updated 2026-10-30",
+      "accessed": "2026-12-02",
+      "accessedVia": "web.archive.org snapshot of the official page; the live site refuses automated requests"
+    },
+    "us-ma-2026-3": {
+      "title": "Massachusetts DOR, Social Security (FICA) and Medicare Deduction",
+      "url": "https://www.mass.gov/info-details/social-security-fica-and-medicare-deduction",
+      "published": "undated",
+      "accessed": "2026-12-02",
+      "accessedVia": "web.archive.org snapshot of the official page; the live site refuses automated requests"
+    },
+    "us-ma-2026-4": {
+      "title": "Massachusetts DOR, No Tax Status and Limited Income Credit",
+      "url": "https://www.mass.gov/info-details/massachusetts-no-tax-status-and-limited-income-credit",
+      "published": "Updated 2026-01-07",
+      "accessed": "2026-12-02",
+      "accessedVia": "web.archive.org snapshot of the official page; the live site refuses automated requests"
+    },
+    "us-mi-2026-1": {
+      "title": "Michigan Treasury, 4.25% Income Tax Rate for Individuals and Fiduciaries in 2026 Tax Year",
+      "url": "https://www.michigan.gov/treasury/reference/taxpayer-notices/2026/04/15/425-income-tax-rate-for-individuals-and-fiduciaries-in-2026-tax-year",
+      "published": "2026-04-15",
+      "accessed": "2026-12-02",
+      "accessedVia": "web.archive.org snapshot of the official page; the live site refuses automated requests"
+    },
+    "us-mi-2026-2": {
+      "title": "Michigan Treasury, Form 446, 2026 Michigan Income Tax Withholding Guide",
+      "url": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf",
+      "published": "Rev. 02-26",
+      "accessed": "2026-12-02",
+      "accessedVia": "web.archive.org snapshot of the official page; the live site refuses automated requests"
+    },
+    "us-mn-2026-1": {
+      "title": "Minnesota DOR, Tax Year 2026 Inflation-Adjusted Amounts",
+      "url": "https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf",
+      "published": "2025-12-01",
+      "accessed": "2026-12-02"
+    },
+    "us-mn-2026-2": {
+      "title": "Minnesota DOR, 2026 Form M1 instructions",
+      "url": "https://www.revenue.state.mn.us/sites/default/files/2026-11/m1-inst-26_0.pdf",
+      "published": "Final draft 2026-11-02",
+      "accessed": "2026-12-02"
+    },
+    "us-ms-2026-1": {
+      "title": "Mississippi DOR, Tax Rates, Exemptions, & Deductions",
+      "url": "https://www.dor.ms.gov/individual/tax-rates",
+      "published": "2026",
+      "accessed": "2026-12-02"
+    },
+    "us-mo-2026-1": {
+      "title": "Missouri DOR, Form MO-1040ES 2026",
+      "url": "https://dor.mo.gov/forms/MO-1040ES_2026.pdf",
+      "published": "Revised 12-2025",
+      "accessed": "2026-12-02"
+    },
+    "us-mo-2026-2": {
+      "title": "RSMo 143.171",
+      "url": "https://revisor.mo.gov/main/OneSection.aspx?section=143.171",
+      "published": "Effective 2021-07-01",
+      "accessed": "2026-12-02"
+    },
+    "us-mt-2026-1": {
+      "title": "Montana DOR, 2026 Publication 1",
+      "url": "https://revenuefiles.mt.gov/files/Forms/Publication-1/Publication-1-2026.pdf",
+      "published": "September 2025",
+      "accessed": "2026-12-02"
+    },
+    "us-ne-2026-1": {
+      "title": "Nebraska DOR, 2026 Tax Calculation Schedule for Individual Income Tax",
+      "url": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/2026_tax_calculation_schedule.pdf",
+      "published": "2026 final",
+      "accessed": "2026-12-02"
+    },
+    "us-ne-2026-2": {
+      "title": "Nebraska DOR, 2026 Form 1040N",
+      "url": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_1040n.pdf",
+      "published": "Updated 2026-10-15",
+      "accessed": "2026-12-02"
+    },
+    "us-nj-2026-1": {
+      "title": "New Jersey Division of Taxation, 2026 Form NJ-1040-ES instructions",
+      "url": "https://nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "published": "2026",
+      "accessed": "2026-12-02"
+    },
+    "us-nm-2026-1": {
+      "title": "New Mexico TRD, bill analysis of HB 93 (2026)",
+      "url": "https://www.nmlegis.gov/Sessions/26%20Regular/AgencyAnalysis/HB0093_333.pdf",
+      "published": "2026-01-27",
+      "accessed": "2026-12-02"
+    },
+    "us-nm-2026-2": {
+      "title": "New Mexico Legislature, HB 93 (2026) status",
+      "url": "https://www.nmlegis.gov/Legislation/Legislation?chamber=H&legType=B&legNo=93&year=26",
+      "published": "2026 session",
+      "accessed": "2026-12-02"
+    },
+    "us-nm-2026-3": {
+      "title": "New Mexico TRD, 2025 PIT-1 instructions",
+      "url": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/2d774fd0-be97-4b57-8dae-68aed999da0f/2025pit-1-ins.pdf",
+      "published": "Tax year 2025",
+      "accessed": "2026-12-02"
+    },
+    "us-ny-2026-1": {
+      "title": "New York DTF, IT-2105-I (2026), Instructions for Form IT-2105",
+      "url": "https://www.tax.ny.gov/pdf/current_forms/it/it2105i.pdf",
+      "published": "2026",
+      "accessed": "2026-12-02"
+    },
+    "us-nc-2026-1": {
+      "title": "North Carolina DOR, Tax Rate Schedules",
+      "url": "https://www.ncdor.gov/taxes-forms/tax-rate-schedules",
+      "published": "current",
+      "accessed": "2026-12-02"
+    },
+    "us-nc-2026-2": {
+      "title": "North Carolina DOR, NC-30 2026 Income Tax Withholding Tables and Instructions",
+      "url": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open",
+      "published": "Web 11-25",
+      "accessed": "2026-12-02"
+    },
+    "us-nd-2026-1": {
+      "title": "North Dakota Tax, Form ND-1ES 2026",
+      "url": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "published": "12-2025",
+      "accessed": "2026-12-02"
+    },
+    "us-oh-2026-1": {
+      "title": "Ohio Department of Taxation, 2026 IT 1040 / SD 100 instruction booklet (draft)",
+      "url": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/DRAFTS/2026/it1040-booklet-draft.pdf",
+      "published": "Draft, subject to change until January 2027",
+      "accessed": "2026-12-02"
+    },
+    "us-ok-2026-1": {
+      "title": "Oklahoma Tax Commission, 2026 Form 511 packet",
+      "url": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+      "published": "2026",
+      "accessed": "2026-12-02"
+    },
+    "us-ok-2026-2": {
+      "title": "Oklahoma HB 2764 (2025), enrolled",
+      "url": "https://www.oklegislature.gov/cf_pdf/2025-26 ENR/hB/HB2764 ENR.PDF",
+      "published": "2025 session",
+      "accessed": "2026-12-02"
+    },
+    "us-or-2026-1": {
+      "title": "Oregon DOR, Withholding Tax Formulas effective January 1, 2026 (150-206-436)",
+      "url": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+      "published": "Rev. 2025-12-31",
+      "accessed": "2026-12-02"
+    },
+    "us-or-2026-2": {
+      "title": "Oregon DOR, 2026 Publication OR-ESTIMATE (150-101-026)",
+      "url": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-estimate_101-026_2026.pdf",
+      "published": "Rev. 2025-10-07",
+      "accessed": "2026-12-02"
+    },
+    "us-pa-2026-1": {
+      "title": "Pennsylvania DOR, Personal Income Tax",
+      "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
+      "published": "current",
+      "accessed": "2026-12-02"
+    },
+    "us-ri-2026-1": {
+      "title": "R.I. Gen. Laws 44-30-2.6",
+      "url": "https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/44-I/44-30-2.6.htm",
+      "published": "current",
+      "accessed": "2026-12-02"
+    },
+    "us-sc-2026-1": {
+      "title": "South Carolina DOR, Information Letter 26-20, Individual Income Tax Reform",
+      "url": "https://dor.sc.gov/sites/dor/files/policies/IL26-20.pdf",
+      "published": "2026-08-31",
+      "accessed": "2026-12-02"
+    },
+    "us-ut-2026-1": {
+      "title": "Utah S.B. 60 (2026), enrolled",
+      "url": "https://le.utah.gov/Session/2026/bills/enrolled/SB0060.pdf",
+      "published": "Effective 2026-05-06",
+      "accessed": "2026-12-02"
+    },
+    "us-ut-2026-2": {
+      "title": "Utah Code 59-10-1018",
+      "url": "https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S1018_2026050620260506.pdf",
+      "published": "Effective 2026-01-01",
+      "accessed": "2026-12-02"
+    },
+    "us-ut-2026-3": {
+      "title": "Utah State Tax Commission, Taxpayer Tax Credit",
+      "url": "https://incometax.utah.gov/credits/taxpayer-tax-credit",
+      "published": "Tax year 2025",
+      "accessed": "2026-12-02"
+    },
+    "us-vt-2026-1": {
+      "title": "Vermont Department of Taxes, 2026 Form IN-114 Instructions",
+      "url": "https://tax.vermont.gov/sites/tax/files/documents/IN-114-Instr-2026.pdf",
+      "published": "Rev. 10/25",
+      "accessed": "2026-12-02",
+      "accessedVia": "web.archive.org snapshot of the official page; the live site refuses automated requests"
+    },
+    "us-vt-2026-2": {
+      "title": "Vermont Department of Taxes, Filing Season FAQs",
+      "url": "https://tax.vermont.gov/filing-season-faqs",
+      "published": "Captured 2026-03-01",
+      "accessed": "2026-12-02",
+      "accessedVia": "web.archive.org snapshot of the official page; the live site refuses automated requests"
+    },
+    "us-va-2026-1": {
+      "title": "Virginia Tax, 2026 Form 760ES",
+      "url": "https://tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2026/760es-2026.pdf",
+      "published": "2026",
+      "accessed": "2026-12-02"
+    },
+    "us-va-2026-2": {
+      "title": "Virginia Tax, New Virginia Tax Laws",
+      "url": "https://tax.virginia.gov/news/new-virginia-tax-laws",
+      "published": "2026-07-07",
+      "accessed": "2026-12-02"
+    },
+    "us-wv-2026-1": {
+      "title": "W. Va. Code 11-21-4j",
+      "url": "https://code.wvlegislature.gov/11-21-4J/",
+      "published": "Tax years from 2026-01-01",
+      "accessed": "2026-12-02"
+    },
+    "us-wv-2026-2": {
+      "title": "West Virginia Tax Division, 2025 IT-140 instructions",
+      "url": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "published": "Tax year 2025",
+      "accessed": "2026-12-02"
+    },
+    "us-wi-2026-1": {
+      "title": "Wisconsin DOR, 2026 Form 1-ES Instructions",
+      "url": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-ES-Inst.pdf",
+      "published": "D-101A (R. 1-26)",
+      "accessed": "2026-12-02"
+    }
+  },
+  "jurisdictions": {
+    "2026": {
+      "CA": {
+        "federal": {
+          "sources": [
+            {
+              "id": "cra-t4127-122",
+              "taken": "Table 8.1 federal brackets and rates; basic personal amount formula (16,452 to 14,829 between 181,440 and 258,482); Canada employment amount 1,501 (Table 8.2); Quebec abatement 0.165; Option 1 formulas for T3, K1, K2, K2Q, K4, T1; CPP/QPP (Tables 8.3 to 8.6), EI (Table 8.7) and QPIP (Table 8.8) rates and maximums"
+            },
+            {
+              "id": "cra-t4127-123",
+              "taken": "Confirms no federal change at July 1, 2026"
+            },
+            {
+              "id": "cra-cpp-rates",
+              "taken": "2026 CPP maximums, cross-check"
+            },
+            {
+              "id": "cra-schedule-8",
+              "taken": "Self-employed: half of base contributions is a credit (line 31000); the other half and all additional contributions are a deduction (line 22200)"
+            },
+            {
+              "id": "cra-schedule-10",
+              "taken": "Quebec self-employed: QPIP premium split between a deduction (line 22300) and a credit (line 31215)"
+            }
+          ]
+        },
+        "MB": {
+          "sources": [
+            {
+              "id": "cra-t4127-122",
+              "taken": "Table 8.1 thresholds and rates; Table 8.2 basic personal amount; K1P and K2P credit formulas. Manitoba basic personal amount formula (15,780, phased out between 200,000 and 400,000)"
+            },
+            {
+              "id": "cra-t4127-123",
+              "taken": "States there is no change for this province at July 1, 2026"
+            }
+          ]
+        },
+        "NB": {
+          "sources": [
+            {
+              "id": "cra-t4127-122",
+              "taken": "Table 8.1 thresholds and rates; Table 8.2 basic personal amount; K1P and K2P credit formulas"
+            },
+            {
+              "id": "cra-t4127-123",
+              "taken": "States there is no change for this province at July 1, 2026"
+            }
+          ]
+        },
+        "NS": {
+          "sources": [
+            {
+              "id": "cra-t4127-122",
+              "taken": "Table 8.1 thresholds and rates; Table 8.2 basic personal amount; K1P and K2P credit formulas"
+            },
+            {
+              "id": "cra-t4127-123",
+              "taken": "States there is no change for this province at July 1, 2026"
+            }
+          ]
+        },
+        "NT": {
+          "sources": [
+            {
+              "id": "cra-t4127-122",
+              "taken": "Table 8.1 thresholds and rates; Table 8.2 basic personal amount; K1P and K2P credit formulas"
+            },
+            {
+              "id": "cra-t4127-123",
+              "taken": "States there is no change for this province at July 1, 2026"
+            }
+          ]
+        },
+        "NU": {
+          "sources": [
+            {
+              "id": "cra-t4127-122",
+              "taken": "Table 8.1 thresholds and rates; Table 8.2 basic personal amount; K1P and K2P credit formulas"
+            },
+            {
+              "id": "cra-t4127-123",
+              "taken": "States there is no change for this province at July 1, 2026"
+            }
+          ]
+        },
+        "SK": {
+          "sources": [
+            {
+              "id": "cra-t4127-122",
+              "taken": "Table 8.1 thresholds and rates; Table 8.2 basic personal amount; K1P and K2P credit formulas"
+            },
+            {
+              "id": "cra-t4127-123",
+              "taken": "States there is no change for this province at July 1, 2026"
+            }
+          ]
+        },
+        "AB": {
+          "sources": [
+            {
+              "id": "cra-t4127-122",
+              "taken": "Table 8.1 thresholds and rates; Table 8.2 basic personal amount; K1P and K2P credit formulas; 8% first bracket to 61,200; supplemental credit K5P = ((K1P + K2P) - 4,896) x 0.25"
+            },
+            {
+              "id": "cra-t4127-123",
+              "taken": "No change at July 1, 2026"
+            }
+          ]
+        },
+        "ON": {
+          "sources": [
+            {
+              "id": "cra-t4127-122",
+              "taken": "Table 8.1 thresholds and rates; Table 8.2 basic personal amount; K1P and K2P credit formulas; surtax V1 (20% over 5,818, 36% over 7,446); Ontario Health Premium V2 tiers; tax reduction S with basic amount 300"
+            },
+            {
+              "id": "cra-t4127-123",
+              "taken": "No change at July 1, 2026"
+            }
+          ]
+        },
+        "YT": {
+          "sources": [
+            {
+              "id": "cra-t4127-122",
+              "taken": "Table 8.1 thresholds and rates; Table 8.2 basic personal amount; K1P and K2P credit formulas (BPAYT = BPAF); K4P credit on the Canada employment amount"
+            },
+            {
+              "id": "cra-t4127-123",
+              "taken": "No change at July 1, 2026"
+            }
+          ]
+        },
+        "BC": {
+          "sources": [
+            {
+              "id": "cra-t4127-122",
+              "taken": "Table 8.1 thresholds and upper rates; basic personal amount 13,216; tax reduction threshold 25,570 and rate 3.56%"
+            },
+            {
+              "id": "cra-t4127-123",
+              "taken": "Full-year 2026 law after the February 2026 budget: lowest rate 5.60% (not the prorated 6.14%), tax reduction amount 690 (not the prorated 805)"
+            },
+            {
+              "id": "cra-t4127-124",
+              "taken": "Confirms 5.60%, 690, 25,570, 3.56% and the 44,952 end point, with indexation paused at 2026 levels"
+            }
+          ],
+          "note": "The January 2026 table (5.06%, 575) was superseded during the year."
+        },
+        "NL": {
+          "sources": [
+            {
+              "id": "cra-t4127-122",
+              "taken": "Table 8.1 thresholds and rates"
+            },
+            {
+              "id": "cra-t4127-123",
+              "taken": "Basic personal amount raised to 13,094 effective January 1, 2026 (15,000 in the July table is the prorated withholding figure)"
+            }
+          ]
+        },
+        "PE": {
+          "sources": [
+            {
+              "id": "cra-t4127-123",
+              "taken": "Table 8.1 thresholds and rates including the new bracket: 20% over 200,000 for 2026 (21% in the table is prorated); fifth threshold 142,520; basic personal amount 15,000"
+            },
+            {
+              "id": "cra-t4127-124",
+              "taken": "Confirms the six brackets with 20% over 200,000 and the 142,520 threshold"
+            }
+          ],
+          "note": "The January 2026 table printed the fifth threshold as 142,250; the July 2026 and January 2027 editions print 142,520, which is 140,000 indexed at 1.8% like the other thresholds."
+        },
+        "QC": {
+          "sources": [
+            {
+              "id": "rq-tp1015f-2026",
+              "taken": "Taxable income thresholds 54,345 / 108,680 / 132,245 and rates 14% / 19% / 24% / 25.75%; basic personal amount 18,952; deduction for workers 6% to a maximum of 1,450; formula Y = (T x I) - K - 0.14 x E with I = P x (G - F - H - CSA); QPP 6.30% (5.30% base + 1%) and 4% second additional; QPIP employee rate 0.430% to 103,000"
+            },
+            {
+              "id": "cra-t4127-122",
+              "taken": "Federal side for Quebec employees: K2Q credit, EI at 1.30% to 68,900, 16.5% abatement"
+            },
+            {
+              "id": "qc-qpip-rates",
+              "taken": "QPIP self-employed rate 0.764% (maximum 786.92) for 2026"
+            }
+          ],
+          "note": "Approximate for contractors only: Revenu Québec's TP-1 rules for a self-employed person's QPP and QPIP deductions were not opened, so the federal treatment is applied to Quebec tax as well."
+        }
+      },
+      "US": {
+        "federal": {
+          "sources": [
+            {
+              "id": "irs-rp-2025-32",
+              "taken": "Table 3 single brackets (12,400 / 50,400 / 105,700 / 201,775 / 256,225 / 640,600); standard deduction 16,100"
+            },
+            {
+              "id": "ssa-cbb",
+              "taken": "Social Security wage base 184,500 for 2026"
+            },
+            {
+              "id": "irs-tc751",
+              "taken": "6.2% Social Security and 1.45% Medicare for employees; 0.9% Additional Medicare over 200,000"
+            },
+            {
+              "id": "irs-tc554",
+              "taken": "Self-employment tax on 92.35% of net earnings, 12.4% + 2.9%; deduction for one-half of it"
+            },
+            {
+              "id": "irs-tc560",
+              "taken": "Additional Medicare threshold 200,000 for single filers, applied to self-employment income"
+            },
+            {
+              "id": "irs-se-tax",
+              "taken": "Deduction of the employer-equivalent portion in figuring AGI"
+            }
+          ]
+        },
+        "AK": {
+          "sources": [
+            {
+              "id": "us-ak-none",
+              "taken": "\"The State of Alaska currently does not have an individual income tax\""
+            }
+          ]
+        },
+        "FL": {
+          "sources": [
+            {
+              "id": "us-fl-none",
+              "taken": "\"Florida does not have an income tax for individuals\""
+            }
+          ]
+        },
+        "NV": {
+          "sources": [
+            {
+              "id": "us-nv-none",
+              "taken": "\"Nevada residents do not pay state tax on income earned from salaries, wages, or similar compensation\""
+            }
+          ]
+        },
+        "NH": {
+          "sources": [
+            {
+              "id": "us-nh-none",
+              "taken": "Interest and Dividends Tax chapter repealed effective 2025-01-01; New Hampshire has never taxed wages"
+            }
+          ]
+        },
+        "SD": {
+          "sources": [
+            {
+              "id": "us-sd-none",
+              "taken": "\"South Dakota is one of seven states that does not impose a state income tax\""
+            }
+          ]
+        },
+        "TN": {
+          "sources": [
+            {
+              "id": "us-tn-none",
+              "taken": "Hall tax (interest and dividends only) repealed for periods from 2021-01-01; it never applied to wages"
+            }
+          ]
+        },
+        "TX": {
+          "sources": [
+            {
+              "id": "us-tx-none",
+              "taken": "\"no corporate or personal income tax\""
+            }
+          ]
+        },
+        "WA": {
+          "sources": [
+            {
+              "id": "us-wa-none",
+              "taken": "\"Washington does not currently have an individual income tax.\" The page announces a 9.9% tax on income over $1 million from 2028-01-01"
+            }
+          ]
+        },
+        "WY": {
+          "sources": [
+            {
+              "id": "us-wy-none",
+              "taken": "\"NO personal state income tax\""
+            }
+          ]
+        },
+        "AL": {
+          "sources": [
+            {
+              "id": "us-al-2026-1",
+              "taken": "Rates 2% / 4% / 5%; standard deduction 3,000 falling by 25 per 500 of income over 25,999 to 2,500; personal exemption 1,500; federal income tax deducted"
+            },
+            {
+              "id": "us-al-2026-2",
+              "taken": "Standard deduction chart; federal income tax deduction worksheet; adjustments list (no deduction for half of self-employment tax)"
+            },
+            {
+              "id": "irs-rp-2025-32",
+              "taken": "Federal income tax that Alabama lets filers deduct"
+            }
+          ],
+          "note": "Amounts are statutory and not indexed; the 2026 Form 40 instructions were not yet published."
+        },
+        "AZ": {
+          "sources": [
+            {
+              "id": "us-az-2026-1",
+              "taken": "Standard deduction base 15,750, adjusted each year in the same manner as the federal one; 2026 adjusted amount NOT found"
+            },
+            {
+              "id": "us-az-2026-2",
+              "taken": "2.5% rate"
+            }
+          ],
+          "note": "APPROXIMATE. azdor.gov refused every request, so the 2026 standard deduction is unconfirmed. Kept the previous model: 2.5% after the federal standard deduction."
+        },
+        "AR": {
+          "sources": [
+            {
+              "id": "us-ar-2026-1",
+              "taken": "Rates 0 / 2 / 3 / 3.4 / 3.7% at 5,600 / 11,200 / 16,000 / 26,400; standard deduction 2,470; personal credit 29; bracket adjustment between 94,701 and 100,000"
+            },
+            {
+              "id": "us-ar-2026-2",
+              "taken": "Shows the thresholds in the 2026 ES schedule are the 2025 ones"
+            }
+          ],
+          "note": "APPROXIMATE. 2026 indexed brackets, standard deduction and low-income table are not published. The bracket adjustment is modelled as a straight line (287 over 2,900 of income) and the low-income table is left out."
+        },
+        "CA": {
+          "sources": [
+            {
+              "id": "us-ca-2026-1",
+              "taken": "2026 Schedule X brackets; standard deduction 5,900; exemption credit 158"
+            },
+            {
+              "id": "us-ca-2026-2",
+              "taken": "1% Behavioral Health Services Tax on taxable income over 1,000,000"
+            }
+          ],
+          "note": "The exemption credit's phase-out at high income is not modelled; its 2026 threshold is not yet published."
+        },
+        "CO": {
+          "sources": [
+            {
+              "id": "us-co-2026-1",
+              "taken": "4.4% of Colorado taxable income"
+            },
+            {
+              "id": "us-co-2026-2",
+              "taken": "Starts from federal taxable income"
+            },
+            {
+              "id": "irs-rp-2025-32",
+              "taken": "Federal standard deduction 16,100, which this state uses"
+            }
+          ],
+          "note": "APPROXIMATE. No official statement found on whether a TABOR temporary rate cut applies to 2026. The add-back of the federal deduction for incomes over 300,000 is not modelled."
+        },
+        "CT": {
+          "sources": [
+            {
+              "id": "us-ct-2026-1",
+              "taken": "Tables A to E for the 2026 taxable year: exemption, brackets, 2% phase-out add-back, recapture, personal credit decimals"
+            }
+          ]
+        },
+        "DE": {
+          "sources": [
+            {
+              "id": "us-de-2026-1",
+              "taken": "Brackets 0% to 2,000 up to 6.6% over 60,000; standard deduction 3,250; personal credit 110"
+            }
+          ]
+        },
+        "DC": {
+          "sources": [
+            {
+              "id": "us-dc-2026-1",
+              "taken": "Brackets 4% to 10.75%; worksheet says standard deduction 16,100"
+            },
+            {
+              "id": "us-dc-2026-2",
+              "taken": "Standard deduction 15,000 for single filers for tax years 2026 to 2029"
+            }
+          ],
+          "note": "APPROXIMATE. The statute (15,000) and OTR's form (16,100) disagree; 15,000 is used. The difference is about $94 of tax."
+        },
+        "GA": {
+          "sources": [
+            {
+              "id": "us-ga-2026-1",
+              "taken": "4.99% for tax years from 2026-01-01; standard deduction 15,000 single"
+            },
+            {
+              "id": "us-ga-2026-2",
+              "taken": "Confirms 4.99% and 15,000, retroactive to January 1, 2026"
+            }
+          ]
+        },
+        "HI": {
+          "sources": [
+            {
+              "id": "us-hi-2026-1",
+              "taken": "Tax Rate Schedules for 2026; standard deduction 8,000; exemption 1,144"
+            },
+            {
+              "id": "us-hi-2026-2",
+              "taken": "2026 session changed brackets only for 2027 and 2029"
+            }
+          ]
+        },
+        "ID": {
+          "sources": [
+            {
+              "id": "us-id-2026-1",
+              "taken": "5.3% over 4,811 (2025)"
+            },
+            {
+              "id": "us-id-2026-2",
+              "taken": "5.3% rate for 2026 after the federal standard deduction of 16,100"
+            }
+          ],
+          "note": "APPROXIMATE. The 2026 indexed zero-rate threshold is not published; the 2025 figure is used. The $10 Permanent Building Fund tax and the grocery credit are left out."
+        },
+        "IL": {
+          "sources": [
+            {
+              "id": "us-il-2026-1",
+              "taken": "Exemption 2,925 for 2026; none if AGI is over 250,000"
+            },
+            {
+              "id": "us-il-2026-2",
+              "taken": "4.95%"
+            }
+          ]
+        },
+        "IN": {
+          "sources": [
+            {
+              "id": "us-in-2026-1",
+              "taken": "2.95% for 2026, 2.90% for 2027"
+            },
+            {
+              "id": "us-in-2026-2",
+              "taken": "Exemption 1,000"
+            }
+          ],
+          "note": "County income taxes are left out."
+        },
+        "IA": {
+          "sources": [
+            {
+              "id": "us-ia-2026-1",
+              "taken": "3.8% of federal taxable income"
+            },
+            {
+              "id": "us-ia-2026-2",
+              "taken": "Personal exemption credit 40"
+            },
+            {
+              "id": "irs-rp-2025-32",
+              "taken": "Federal standard deduction 16,100, which this state uses"
+            }
+          ],
+          "note": "The low-income tax reduction (income near 9,000) is not modelled."
+        },
+        "KS": {
+          "sources": [
+            {
+              "id": "us-ks-2026-1",
+              "taken": "5.2% to 23,000, 5.58% above; standard deduction 3,605"
+            },
+            {
+              "id": "us-ks-2026-2",
+              "taken": "Exemption 9,160 for 2025 and after"
+            }
+          ]
+        },
+        "KY": {
+          "sources": [
+            {
+              "id": "us-ky-2026-1",
+              "taken": "Standard deduction 3,360"
+            },
+            {
+              "id": "us-ky-2026-2",
+              "taken": "3.5% for tax years from 2026-01-01"
+            }
+          ],
+          "note": "The Family Size Tax Credit (income under about 21,000) is not modelled. Local occupational taxes are left out."
+        },
+        "LA": {
+          "sources": [
+            {
+              "id": "us-la-2026-1",
+              "taken": "2026 standard deduction 12,838"
+            },
+            {
+              "id": "us-la-2026-2",
+              "taken": "Flat 3%; personal exemptions repealed"
+            }
+          ]
+        },
+        "ME": {
+          "sources": [
+            {
+              "id": "us-me-2026-1",
+              "taken": "Brackets 5.8 / 6.75 / 7.15% at 27,400 and 64,850; 2% surcharge over 1,000,000; exemption 5,300; standard deduction 15,700"
+            },
+            {
+              "id": "us-me-2026-2",
+              "taken": "Phase-out thresholds 102,250 (standard deduction, over 75,000) and 341,000 (exemption, over 125,000)"
+            }
+          ]
+        },
+        "MD": {
+          "sources": [
+            {
+              "id": "us-md-2026-1",
+              "taken": "Brackets 2% to 6.5%"
+            },
+            {
+              "id": "us-md-2026-2",
+              "taken": "Standard deduction 3,400"
+            },
+            {
+              "id": "us-md-2026-3",
+              "taken": "Exemption 3,200 / 1,600 / 800 / 0 by federal AGI; prints the standard deduction as 3,350"
+            }
+          ],
+          "note": "Two official documents give the 2026 standard deduction as 3,400 and 3,350; 3,400 matches the statute's indexing and is used (about $2 of tax). County income tax (2.25% to 3.3%) is left out and is large."
+        },
+        "MA": {
+          "sources": [
+            {
+              "id": "us-ma-2026-1",
+              "taken": "5%; 4% surtax over 1,107,750 for 2026"
+            },
+            {
+              "id": "us-ma-2026-2",
+              "taken": "Exemption 4,400"
+            },
+            {
+              "id": "us-ma-2026-3",
+              "taken": "Deduction up to 2,000; full self-employment tax counts, no half-SE deduction"
+            },
+            {
+              "id": "us-ma-2026-4",
+              "taken": "No tax at or below 8,000; tax capped at 10% of income over 8,000 up to 14,000"
+            }
+          ]
+        },
+        "MI": {
+          "sources": [
+            {
+              "id": "us-mi-2026-1",
+              "taken": "4.25%"
+            },
+            {
+              "id": "us-mi-2026-2",
+              "taken": "Personal exemption 5,900"
+            }
+          ],
+          "note": "City income taxes are left out."
+        },
+        "MN": {
+          "sources": [
+            {
+              "id": "us-mn-2026-1",
+              "taken": "Brackets at 33,310 / 109,430 / 203,150; standard deduction 15,300; limitation thresholds 244,400 and 337,800"
+            },
+            {
+              "id": "us-mn-2026-2",
+              "taken": "Rate schedule and standard deduction limitation worksheet (3%, 10%, 80% cap)"
+            }
+          ]
+        },
+        "MS": {
+          "sources": [
+            {
+              "id": "us-ms-2026-1",
+              "taken": "4% over 10,000 for 2026; exemption 6,000; standard deduction 2,300"
+            }
+          ]
+        },
+        "MO": {
+          "sources": [
+            {
+              "id": "us-mo-2026-1",
+              "taken": "2026 rate chart to 4.7% over 9,436; standard deduction 16,100"
+            },
+            {
+              "id": "us-mo-2026-2",
+              "taken": "Federal income tax deduction: 35 / 25 / 15 / 5 / 0% by income, capped at 5,000"
+            }
+          ]
+        },
+        "MT": {
+          "sources": [
+            {
+              "id": "us-mt-2026-1",
+              "taken": "2026: 4.7% to 47,500, 5.65% above; uses the federal standard deduction"
+            },
+            {
+              "id": "irs-rp-2025-32",
+              "taken": "Federal standard deduction 16,100, which this state uses"
+            }
+          ]
+        },
+        "NE": {
+          "sources": [
+            {
+              "id": "us-ne-2026-1",
+              "taken": "2.46 / 3.51 / 4.55% at 4,130 and 24,760"
+            },
+            {
+              "id": "us-ne-2026-2",
+              "taken": "Standard deduction 8,850; exemption credit 176"
+            }
+          ]
+        },
+        "NJ": {
+          "sources": [
+            {
+              "id": "us-nj-2026-1",
+              "taken": "Table A brackets 1.4% to 10.75%; exemption 1,000; no tax at 10,000 or less"
+            }
+          ]
+        },
+        "NM": {
+          "sources": [
+            {
+              "id": "us-nm-2026-1",
+              "taken": "Current-law brackets 1.5% to 5.9%"
+            },
+            {
+              "id": "us-nm-2026-2",
+              "taken": "The bill to raise the standard deduction died (action postponed indefinitely)"
+            },
+            {
+              "id": "us-nm-2026-3",
+              "taken": "Uses the federal standard deduction; low- and middle-income exemption worksheet"
+            },
+            {
+              "id": "irs-rp-2025-32",
+              "taken": "Federal standard deduction 16,100, which this state uses"
+            }
+          ]
+        },
+        "NY": {
+          "sources": [
+            {
+              "id": "us-ny-2026-1",
+              "taken": "2026 rate schedule (3.9% to 10.9%); standard deduction 8,000; tax computation worksheets 7 to 11 (recapture)"
+            }
+          ],
+          "note": "New York City and Yonkers taxes and the MCTMT are left out."
+        },
+        "NC": {
+          "sources": [
+            {
+              "id": "us-nc-2026-1",
+              "taken": "3.99% for tax years after 2025"
+            },
+            {
+              "id": "us-nc-2026-2",
+              "taken": "Standard deduction 12,750 (1,062.50 a month)"
+            }
+          ]
+        },
+        "ND": {
+          "sources": [
+            {
+              "id": "us-nd-2026-1",
+              "taken": "0% to 49,575, 1.95% to 250,400, 2.5% above, on federal taxable income"
+            },
+            {
+              "id": "irs-rp-2025-32",
+              "taken": "Federal standard deduction 16,100, which this state uses"
+            }
+          ]
+        },
+        "OH": {
+          "sources": [
+            {
+              "id": "us-oh-2026-1",
+              "taken": "0% to 26,050, then 332 plus 2.75% of the excess; exemption 2,400 / 2,150 / 1,900 / 0 by income; business income deduction 250,000 then 3%"
+            }
+          ],
+          "note": "From the state's official draft. Municipal and school district income taxes are left out."
+        },
+        "OK": {
+          "sources": [
+            {
+              "id": "us-ok-2026-1",
+              "taken": "Standard deduction 6,350; exemption 1,000"
+            },
+            {
+              "id": "us-ok-2026-2",
+              "taken": "From 2026: 0% on the first 3,750, 2.5% on the next 1,150, 3.5% on the next 2,300, 4.5% above"
+            }
+          ]
+        },
+        "OR": {
+          "sources": [
+            {
+              "id": "us-or-2026-1",
+              "taken": "Standard deduction 2,910; exemption credit 263; federal tax subtraction 8,750 stepping down from 125,000 to 0 at 145,000"
+            },
+            {
+              "id": "us-or-2026-2",
+              "taken": "Rate chart S (4.75 / 6.75 / 8.75 / 9.9% at 4,550 / 11,400 / 125,000); exemption credit is 0 over 100,000 AGI; earlier estimated figures 2,900 and 260"
+            },
+            {
+              "id": "irs-rp-2025-32",
+              "taken": "Federal income tax that Oregon lets filers subtract"
+            }
+          ],
+          "note": "The two documents differ by 10 on the standard deduction and 3 on the credit; the later one is used (under $4 of tax). Transit and local income taxes are left out."
+        },
+        "PA": {
+          "sources": [
+            {
+              "id": "us-pa-2026-1",
+              "taken": "3.07% on compensation and on net profits, with no standard deduction or exemption"
+            }
+          ],
+          "note": "Local earned income taxes are left out."
+        },
+        "RI": {
+          "sources": [
+            {
+              "id": "us-ri-2026-1",
+              "taken": "Structure only (3.75 / 4.75 / 5.99%); base amounts before indexing"
+            }
+          ],
+          "note": "APPROXIMATE. tax.ri.gov refused every request, so the 2026 indexed brackets, standard deduction and exemption (Advisory 2025-22) were not opened. Kept the previous model: 5.99% after the federal standard deduction, which overstates the tax. A secondary table gives 3.75% to 82,050, 4.75% to 186,450, 5.99% above, standard deduction 11,200, exemption 5,250."
+        },
+        "SC": {
+          "sources": [
+            {
+              "id": "us-sc-2026-1",
+              "taken": "From 2026: 1.99% under 30,000, then 5.21% of all taxable income minus 966; starts from federal AGI; income adjusted deduction 15,000, reduced over 40,000 to 95,000, reduction rounded down to 10"
+            }
+          ]
+        },
+        "UT": {
+          "sources": [
+            {
+              "id": "us-ut-2026-1",
+              "taken": "4.45% for tax years from 2026-01-01"
+            },
+            {
+              "id": "us-ut-2026-2",
+              "taken": "Taxpayer credit: 6% of the federal standard deduction, less 1.3 cents per dollar of income over an indexed base"
+            },
+            {
+              "id": "us-ut-2026-3",
+              "taken": "2025 base 18,213 (single)"
+            },
+            {
+              "id": "irs-rp-2025-32",
+              "taken": "Federal standard deduction 16,100, which this state uses"
+            }
+          ],
+          "note": "APPROXIMATE. The 2026 indexed base is not published; the 2025 base is used. Each dollar of difference moves the tax by 1.3 cents."
+        },
+        "VT": {
+          "sources": [
+            {
+              "id": "us-vt-2026-1",
+              "taken": "2026 preliminary rate schedule X: 3.35 / 6.6 / 7.6 / 8.75% at 50,750 / 122,850 / 256,300"
+            },
+            {
+              "id": "us-vt-2026-2",
+              "taken": "2025 standard deduction 7,650 and personal exemption 5,300"
+            }
+          ],
+          "note": "APPROXIMATE. Brackets are labelled preliminary; the 2026 standard deduction and exemption were not found, so the 2025 amounts are used."
+        },
+        "VA": {
+          "sources": [
+            {
+              "id": "us-va-2026-1",
+              "taken": "2 / 3 / 5 / 5.75% at 3,000 / 5,000 / 17,000; exemption 930"
+            },
+            {
+              "id": "us-va-2026-2",
+              "taken": "Standard deduction 8,750 for tax year 2026"
+            }
+          ]
+        },
+        "WV": {
+          "sources": [
+            {
+              "id": "us-wv-2026-1",
+              "taken": "2.11 / 2.81 / 3.16 / 4.22 / 4.58% at 10,000 / 25,000 / 40,000 / 60,000"
+            },
+            {
+              "id": "us-wv-2026-2",
+              "taken": "Exemption 2,000; no standard deduction"
+            }
+          ],
+          "note": "The low-income earned income exclusion (income of 10,000 or less) is not modelled."
+        },
+        "WI": {
+          "sources": [
+            {
+              "id": "us-wi-2026-1",
+              "taken": "3.5 / 4.4 / 5.3 / 7.65% at 15,110 / 51,950 / 332,720; standard deduction 13,960 less 12% of income over 20,120, none above 136,453; exemption 700"
+            }
+          ]
+        }
+      }
+    },
+    "2027": {
+      "CA": {
+        "federal": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 federal brackets; basic personal amount 16,879 to 15,214 between 186,157 and 265,203; Canada employment amount 1,540; CPP 2027 (YMPE 76,700, YAMPE 87,400, base rate cut to 4.75%), EI 1.64% to 70,800"
+            },
+            {
+              "id": "cra-cpp-rates",
+              "taken": "2027 CPP maximums, cross-check"
+            },
+            {
+              "id": "cra-schedule-8",
+              "taken": "Self-employed deduction and credit split"
+            }
+          ]
+        },
+        "NB": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 thresholds and rates for 2027; Table 8.2 basic personal amount"
+            }
+          ]
+        },
+        "NL": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 thresholds and rates for 2027; Table 8.2 basic personal amount"
+            }
+          ]
+        },
+        "NS": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 thresholds and rates for 2027; Table 8.2 basic personal amount"
+            }
+          ]
+        },
+        "NT": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 thresholds and rates for 2027; Table 8.2 basic personal amount"
+            }
+          ]
+        },
+        "NU": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 thresholds and rates for 2027; Table 8.2 basic personal amount"
+            }
+          ]
+        },
+        "SK": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 thresholds and rates for 2027; Table 8.2 basic personal amount"
+            }
+          ]
+        },
+        "AB": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 thresholds and rates for 2027; Table 8.2 basic personal amount; K5P threshold 4,993.92"
+            }
+          ]
+        },
+        "ON": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 thresholds and rates for 2027; Table 8.2 basic personal amount; surtax over 5,940 and 7,603; tax reduction basic amount 306; health premium unchanged"
+            }
+          ]
+        },
+        "YT": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 thresholds and rates for 2027; Table 8.2 basic personal amount (BPAYT = BPAF); K4P"
+            }
+          ]
+        },
+        "BC": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 thresholds and rates for 2027; Table 8.2 basic personal amount; indexation paused at 2026 levels for 2027 to 2030; tax reduction 690 ending at 44,952"
+            }
+          ]
+        },
+        "MB": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 thresholds and rates for 2027; Table 8.2 basic personal amount (not indexed)"
+            }
+          ]
+        },
+        "PE": {
+          "sources": [
+            {
+              "id": "cra-t4127-124",
+              "taken": "Table 8.1 thresholds and rates for 2027; Table 8.2 basic personal amount (not indexed)"
+            }
+          ]
+        }
+      },
+      "US": {
+        "federal": {
+          "sources": [
+            {
+              "id": "irs-rp-2026-35",
+              "taken": "Table 3 single brackets (12,800 / 52,025 / 109,125 / 208,325 / 264,550 / 661,375); standard deduction 16,600"
+            },
+            {
+              "id": "ssa-cbb",
+              "taken": "Social Security wage base 192,300 for 2027; 6.2% and 12.4% rates"
+            },
+            {
+              "id": "irs-tc751",
+              "taken": "Medicare rates and Additional Medicare threshold (set by statute, not indexed)"
+            },
+            {
+              "id": "irs-tc554",
+              "taken": "92.35% and the one-half deduction (statutory)"
+            }
+          ]
+        },
+        "AK": {
+          "sources": [
+            {
+              "id": "us-ak-none",
+              "taken": "\"The State of Alaska currently does not have an individual income tax\""
+            }
+          ]
+        },
+        "FL": {
+          "sources": [
+            {
+              "id": "us-fl-none",
+              "taken": "\"Florida does not have an income tax for individuals\""
+            }
+          ]
+        },
+        "NV": {
+          "sources": [
+            {
+              "id": "us-nv-none",
+              "taken": "\"Nevada residents do not pay state tax on income earned from salaries, wages, or similar compensation\""
+            }
+          ]
+        },
+        "NH": {
+          "sources": [
+            {
+              "id": "us-nh-none",
+              "taken": "Interest and Dividends Tax chapter repealed effective 2025-01-01; New Hampshire has never taxed wages"
+            }
+          ]
+        },
+        "SD": {
+          "sources": [
+            {
+              "id": "us-sd-none",
+              "taken": "\"South Dakota is one of seven states that does not impose a state income tax\""
+            }
+          ]
+        },
+        "TN": {
+          "sources": [
+            {
+              "id": "us-tn-none",
+              "taken": "Hall tax (interest and dividends only) repealed for periods from 2021-01-01; it never applied to wages"
+            }
+          ]
+        },
+        "TX": {
+          "sources": [
+            {
+              "id": "us-tx-none",
+              "taken": "\"no corporate or personal income tax\""
+            }
+          ]
+        },
+        "WA": {
+          "sources": [
+            {
+              "id": "us-wa-none",
+              "taken": "\"Washington does not currently have an individual income tax.\" The page announces a 9.9% tax on income over $1 million from 2028-01-01"
+            }
+          ]
+        },
+        "WY": {
+          "sources": [
+            {
+              "id": "us-wy-none",
+              "taken": "\"NO personal state income tax\""
+            }
+          ]
+        },
+        "IN": {
+          "sources": [
+            {
+              "id": "us-in-2026-1",
+              "taken": "2.90% for 2027"
+            },
+            {
+              "id": "us-in-2026-2",
+              "taken": "Exemption 1,000"
+            }
+          ]
+        },
+        "MS": {
+          "sources": [
+            {
+              "id": "us-ms-2026-1",
+              "taken": "3.75% over 10,000 for tax year 2027; exemption 6,000; standard deduction 2,300"
+            }
+          ]
+        },
+        "MT": {
+          "sources": [
+            {
+              "id": "us-mt-2026-1",
+              "taken": "2027 tax tables: 4.7% to 65,000, 5.4% above"
+            },
+            {
+              "id": "irs-rp-2026-35",
+              "taken": "Federal standard deduction 16,600"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

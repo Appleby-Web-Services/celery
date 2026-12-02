@@ -32,6 +32,10 @@ export interface CalculatorState {
   currency: Currency;
   country: "CA" | "US" | "OTHER";
   region: string;
+  /** Tax year asked for. Unset means the latest year this place has data
+      for; a year the place lacks falls back the same way. Follows the
+      location, so every scenario shares it. */
+  taxYear?: number;
   holidaysPerYear: number;
   ptoDays: number;
   sickDays: number;

@@ -202,7 +202,11 @@ export async function renderStubImage(stub: StubModel): Promise<Blob> {
   ctx.fillText(`${stub.kind}, ${stub.rate}`, right, y + 26);
   ctx.fillStyle = COLOR.soft;
   ctx.font = `500 15px ${TEXT}`;
-  ctx.fillText(`${stub.place}, ${stub.year}`, right, y + 48);
+  ctx.fillText(
+    stub.year === null ? stub.place : `${stub.place}, ${stub.year}`,
+    right,
+    y + 48,
+  );
   ctx.textAlign = "left";
   y += 78;
   ctx.strokeStyle = COLOR.ink;
@@ -312,7 +316,11 @@ export async function renderStubImage(stub: StubModel): Promise<Blob> {
   ctx.fillStyle = COLOR.soft;
   ctx.font = `500 13px ${TEXT}`;
   ctx.fillText(
-    `${stub.year} brackets, single filer. An estimate, not tax advice.`,
+    stub.year === null
+      ? "Pay before tax."
+      : stub.approximate
+        ? `${stub.year} brackets, single filer. Approximate for this place.`
+        : `${stub.year} brackets, single filer. An estimate, not tax advice.`,
     px,
     footY,
   );

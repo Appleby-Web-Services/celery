@@ -12,8 +12,8 @@ Current state and open decisions: `STATUS.md`.
 - React 19 + TypeScript (strict mode)
 - Vite 7 with @tailwindcss/vite
 - shadcn/ui components (Radix primitives)
-- Vitest for unit tests (112)
-- Playwright for E2E tests (57, Chromium)
+- Vitest for unit tests (166)
+- Playwright for E2E tests (60, Chromium)
 - PostHog for analytics (production builds only; `src/lib/analytics.ts`)
 
 ## Key Commands
@@ -53,8 +53,9 @@ bun run indexnow     # tell IndexNow search engines the site changed (after a de
 - `src/lib/mark.ts` - The one logo; every icon is generated from it
 - `src/lib/compensation.ts` - The one place compensation is calculated; both views call it
 - `src/lib/calculate.ts` - Hours, gross/net helpers, currency formatting
-- `src/lib/tax.ts` - Tax bracket calculations
-- `src/data/tax-brackets-2026.ts` - Current tax data
+- `src/lib/tax.ts` - Tax formulas (CRA T4127 for Canada, Form 1040 and each state's return for the US). No figures
+- `src/data/tax/<year>.ts` - One year's tax figures; `index.ts` is the only way in and picks the year per place
+- `src/data/tax/sources.json` - Where every figure came from
 - `src/hooks/` - Custom React hooks
 
 ### Data Flow
@@ -84,10 +85,13 @@ bun run indexnow     # tell IndexNow search engines the site changed (after a de
 - `public/d60bce4a6ce4f3690c256456e3a20b53.txt` is the IndexNow key file. It is public by design
 
 ## Tax Data
-Tax brackets are for **2026** estimates. Sources:
-- USA: IRS 2026 inflation adjustments, SSA wage base
-- Canada: CRA T4032 payroll tables (January 2026), Revenu Quebec
-- Provincial and state brackets are approximate; see `docs/TAX_DATA_UPDATE.md`
+- Years 2026 and 2027. A year file lists only the places whose figures were officially published; a place missing from a year uses its latest year (`resolveTaxYear`). In December 2026, 2027 covers Canada outside Quebec, US federal tax, the no-wage-tax states and Indiana, Mississippi and Montana
+- Every figure comes from a primary source (CRA, Revenu Québec, IRS, SSA, state departments of revenue) recorded in `src/data/tax/sources.json`. Do not write a tax figure from memory or from a secondary table
+- A place whose figures could not be confirmed carries `approximate: { reason }` in the data; the pay stub shows the reason
+- `src/data/tax/data.test.ts` checks bracket shape, coverage and that every non-approximate place has a source. `src/lib/tax.test.ts` holds hand-worked cases from the official tables; add one for any new rule
+- The yearly update procedure and the list of known gaps are in `docs/TAX_DATA_UPDATE.md`
+- The tax year follows the location (`taxYear` on every scenario, unset = latest)
+- The footer's "What this does and doesn't model" lists are checked by hand against `src/lib/tax.ts`; change them when the model changes
 
 **Disclaimer**: This is for estimation only, not tax advice.
 

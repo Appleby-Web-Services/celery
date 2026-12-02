@@ -6,6 +6,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import { visualizer } from "rollup-plugin-visualizer";
 import { execFileSync } from "node:child_process";
 import type { Plugin } from "vite";
+import { taxYearsLabel } from "./src/data/tax/index";
 
 const SITE = "https://celery.info";
 
@@ -46,12 +47,23 @@ function sitemap(): Plugin {
   };
 }
 
+/* index.html cannot import the tax data, so the years it names are
+   written in at build time from the same place the app reads them. */
+function taxYears(): Plugin {
+  return {
+    name: "celery-tax-years",
+    transformIndexHtml: (html) =>
+      html.replaceAll("%TAX_YEARS%", taxYearsLabel()),
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     visualizer({ filename: "bundle-stats.html", gzipSize: true }),
     sitemap(),
+    taxYears(),
     VitePWA({
       registerType: "autoUpdate",
       /* Inline the registration snippet instead of emitting registerSW.js.

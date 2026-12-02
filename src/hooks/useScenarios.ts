@@ -64,11 +64,12 @@ function locationOf(
   state: CalculatorState,
 ): Pick<
   CalculatorState,
-  "country" | "region" | "currency" | "holidaysPerYear"
+  "country" | "region" | "taxYear" | "currency" | "holidaysPerYear"
 > {
   return {
     country: state.country,
     region: state.region,
+    taxYear: state.taxYear,
     currency: state.currency,
     holidaysPerYear: state.holidaysPerYear,
   };
@@ -243,6 +244,14 @@ function normalizeState(
   const validEquityModes: Array<"annual" | "vesting"> = ["annual", "vesting"];
   if (!validEquityModes.includes(merged.equityMode)) {
     merged.equityMode = DEFAULT_STATE.equityMode;
+  }
+
+  // An unset tax year means "the latest this place has"; drop anything else
+  if (
+    merged.taxYear !== undefined &&
+    (typeof merged.taxYear !== "number" || !Number.isInteger(merged.taxYear))
+  ) {
+    delete merged.taxYear;
   }
 
   // Sanitize booleans

@@ -113,7 +113,8 @@ export function PayStub({ stub, usingFallbackRates }: PayStubProps) {
               <span className="block text-sm font-medium text-foreground">
                 {stub.kind}, <span className="font-mono">{stub.rate}</span>
               </span>
-              {stub.place}, {stub.year}
+              {stub.place}
+              {stub.year !== null && `, ${stub.year}`}
             </p>
           </header>
 
@@ -289,9 +290,19 @@ export function PayStub({ stub, usingFallbackRates }: PayStubProps) {
           {note}
         </span>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">
-        {stub.year} brackets, single filer. An estimate, not tax advice.
-      </p>
+      {stub.approximate && (
+        <p
+          className="mt-3 text-xs text-foreground"
+          data-testid="approximate-note"
+        >
+          <span className="font-medium">Approximate.</span> {stub.approximate}
+        </p>
+      )}
+      {stub.year !== null && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          {stub.year} brackets, single filer. An estimate, not tax advice.
+        </p>
+      )}
     </section>
   );
 }
