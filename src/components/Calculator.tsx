@@ -24,12 +24,11 @@ import {
 } from "@/components/ui/tooltip";
 import { PayStub } from "./PayStub";
 import { Segmented } from "@/components/ui/segmented";
-import { getCountry } from "@/data/holidays-2026";
 import { useCalculation } from "@/hooks/useCalculation";
 import { useExchangeRate } from "@/hooks/useExchangeRate";
 import { formatCurrency } from "@/lib/calculate";
 import { calculateTakeHome } from "@/lib/compensation";
-import { buildStub } from "@/lib/stub";
+import { buildStub, scenarioAutoName } from "@/lib/stub";
 import type { CalculatorState, Currency } from "@/types";
 import { isSelfEmployedFromType } from "@/types";
 
@@ -279,23 +278,17 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                   // Remove commas for parsing
                   const rawValue = e.target.value.replace(/,/g, "");
                   const val = parseFloat(rawValue) || 0;
-                  if (state.employmentType === "contractor-retainer") {
-                    updateState({ monthlyRetainer: val });
-                  } else if (employeeSalaryMode) {
-                    updateState({ targetSalary: val });
-                  } else {
-                    updateState({ hourlyRate: val });
-                    // Suggest a title; the parent ignores it once the user
-                    // has named the scenario themselves
-                    if (onAutoName && val > 0) {
-                      const countryData = getCountry(state.country);
-                      const regionData = countryData?.regions.find(
-                        (r) => r.code === state.region,
-                      );
-                      const regionName = regionData?.name ?? state.region;
-                      onAutoName(`$${val}/hr in ${regionName}`);
-                    }
-                  }
+                  const next: CalculatorState =
+                    state.employmentType === "contractor-retainer"
+                      ? { ...state, monthlyRetainer: val }
+                      : employeeSalaryMode
+                        ? { ...state, targetSalary: val }
+                        : { ...state, hourlyRate: val };
+                  onChange(next);
+                  /* Suggest a name from what was typed; the parent ignores
+                     it once the user has named the scenario themselves. */
+                  const name = scenarioAutoName(next);
+                  if (onAutoName && name) onAutoName(name);
                 }}
                 style={{ paddingLeft: `${rateSymbol.length + 1.4}ch` }}
                 className="h-12 bg-paper text-xl font-semibold tabular-nums md:text-xl"
@@ -531,6 +524,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                             min={0}
                             max={60}
                             value={state.ptoDays || ""}
+                            placeholder="0"
                             onChange={(e) =>
                               updateState({
                                 ptoDays: parseInt(e.target.value) || 0,
@@ -553,6 +547,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                             min={0}
                             max={30}
                             value={state.sickDays || ""}
+                            placeholder="0"
                             onChange={(e) =>
                               updateState({
                                 sickDays: parseInt(e.target.value) || 0,
@@ -629,6 +624,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       type="number"
                       min={0}
                       value={state.annualBonus || ""}
+                      placeholder="0"
                       onChange={(e) =>
                         updateState({
                           annualBonus: parseFloat(e.target.value) || 0,
@@ -682,6 +678,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       type="number"
                       min={0}
                       value={state.signOnBonus || ""}
+                      placeholder="0"
                       onChange={(e) =>
                         updateState({
                           signOnBonus: parseFloat(e.target.value) || 0,
@@ -758,6 +755,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       type="number"
                       min={0}
                       value={state.stipendAnnual || ""}
+                      placeholder="0"
                       onChange={(e) =>
                         updateState({
                           stipendAnnual: parseFloat(e.target.value) || 0,
@@ -811,6 +809,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                       type="number"
                       min={0}
                       value={state.employerMatchAnnual || ""}
+                      placeholder="0"
                       onChange={(e) =>
                         updateState({
                           employerMatchAnnual: parseFloat(e.target.value) || 0,
@@ -893,6 +892,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                         type="number"
                         min={0}
                         value={state.equityAnnualValue || ""}
+                        placeholder="0"
                         onChange={(e) =>
                           updateState({
                             equityAnnualValue: parseFloat(e.target.value) || 0,
@@ -918,6 +918,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
                           type="number"
                           min={0}
                           value={state.equityGrantValue || ""}
+                          placeholder="0"
                           onChange={(e) =>
                             updateState({
                               equityGrantValue: parseFloat(e.target.value) || 0,

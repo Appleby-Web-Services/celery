@@ -3,6 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Sets the saved theme before the first paint. Without it every dark
+         visit opened on a cream frame until React mounted. Mirrors
+         src/hooks/useTheme.ts. -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("celery-theme");
+          var dark =
+            t === "dark" ||
+            (t !== "light" &&
+              matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
     <title>Celery: take-home pay calculator, contractor vs employee</title>
     <meta
       name="description"
@@ -13,6 +28,17 @@
       content="salary calculator, contractor vs employee, take home pay, hourly to salary, tax calculator"
     />
     <meta name="author" content="Andrew Appleby" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1"
+    />
+
+    <!-- Search engine verification. Neither is set up yet: paste the content
+         value each console gives you and uncomment the line. Steps are in
+         STATUS.md under "Search".
+    <meta name="google-site-verification" content="PASTE_FROM_SEARCH_CONSOLE" />
+    <meta name="msvalidate.01" content="PASTE_FROM_BING_WEBMASTER_TOOLS" />
+    -->
 
     <!-- Canonical URL -->
     <link rel="canonical" href="https://celery.info/" />
@@ -29,7 +55,9 @@
       crossorigin
     />
 
-    <!-- Favicon -->
+    <!-- Favicon. The .ico is for crawlers and feed readers that only ever
+         ask for /favicon.ico; browsers take the SVG. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -46,11 +74,11 @@
       content="#071009"
       media="(prefers-color-scheme: dark)"
     />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="black-translucent"
-    />
+    <!-- "default", not "black-translucent": translucent draws the page under
+         the iOS status bar, and the header has no safe-area padding for it. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Celery" />
     <!-- manifest injected by vite-plugin-pwa -->
 
@@ -66,6 +94,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://celery.info/" />
     <meta property="og:image" content="https://celery.info/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
@@ -74,6 +103,7 @@
     />
     <meta property="og:site_name" content="Celery" />
     <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="en_CA" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -86,6 +116,10 @@
       content="$85/hr comes to $104,765 take-home for a contractor in California. Try your own rate."
     />
     <meta name="twitter:image" content="https://celery.info/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="A pay stub: $85 an hour as a California contractor leaves $104,765 take-home a year."
+    />
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -98,6 +132,7 @@
             "url": "https://celery.info/",
             "name": "Celery",
             "description": "Take-home pay calculator for contractors and employees in the US and Canada",
+            "inLanguage": "en",
             "publisher": {
               "@id": "https://celery.info/#organization"
             }
@@ -108,8 +143,12 @@
             "name": "Celery",
             "description": "Work out take-home pay as a contractor or an employee. Your figures stay in your browser; anonymous usage analytics are collected.",
             "url": "https://celery.info/",
+            "image": "https://celery.info/og-image.png",
             "applicationCategory": "FinanceApplication",
             "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "inLanguage": "en",
+            "isAccessibleForFree": true,
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -123,13 +162,22 @@
               "A pay stub you can copy as an image",
               "Works offline (PWA)",
               "Your figures stay in your browser; anonymous usage analytics are collected"
-            ]
+            ],
+            "creator": {
+              "@type": "Person",
+              "name": "Andrew Appleby"
+            },
+            "publisher": {
+              "@id": "https://celery.info/#organization"
+            }
           },
           {
             "@type": "Organization",
             "@id": "https://celery.info/#organization",
             "name": "Celery",
-            "url": "https://celery.info/"
+            "url": "https://celery.info/",
+            "logo": "https://celery.info/pwa-512x512.png",
+            "sameAs": ["https://github.com/Appleby-Web-Services/celery"]
           }
         ]
       }
@@ -140,6 +188,25 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- What a reader without JavaScript gets: crawlers that do not run
+         scripts, and text browsers. Each line is true of the app. -->
+    <noscript>
+      <div style="max-width: 36rem; margin: 3rem auto; padding: 0 1.25rem">
+        <h1>Celery</h1>
+        <p>Salary calculator. Spelled wrong on purpose.</p>
+        <p>
+          Celery works out take-home pay from an hourly rate, a salary or a
+          monthly retainer, as a contractor or an employee. It estimates 2026
+          tax for every US state and Canadian province and shows the result as
+          a pay stub.
+        </p>
+        <p>
+          Save up to 10 scenarios and compare them in one table. Your figures
+          stay in your browser.
+        </p>
+        <p>The calculator needs JavaScript. Turn it on and reload this page.</p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -6,6 +6,7 @@ import type {
   SavedScenario,
 } from "@/types";
 import { DEFAULT_STATE } from "@/types";
+import { scenarioAutoName } from "@/lib/stub";
 
 const STORAGE_KEY = "celery-scenarios";
 export const MAX_SCENARIOS = 10;
@@ -28,14 +29,34 @@ export function getScenarioName(index: number): string {
   return `New Job ${letter}`;
 }
 
-/* Names the app hands out itself: the positional defaults and the
-   "$50/hr in Ontario" suggestion. Anything else was typed by the user. */
-const AUTO_NAME =
-  /^(Current Job|New Job( [A-Z])?|Job [A-Z]|Untitled|\$[\d.,]+\/hr in .+)$/;
+/* A name read off the inputs by scenarioAutoName: "$50/hr in Ontario",
+   "€9,000/mo in Quebec", or "£60/hr" where there is no region. */
+const RATE_NAME = /^\S{0,3}[\d.,]+\/(hr|yr|mo)( in .+)?$/;
+
+/* Names the app hands out itself: the positional defaults and the rate
+   names above. Anything else was typed by the user. */
+const POSITIONAL_NAME = /^(Current Job|New Job( [A-Z])?|Job [A-Z]|Untitled)$/;
+
+/** True for a name the app derived from the inputs, which should follow them. */
+export function hasRateName(scenario: SavedScenario): boolean {
+  return !scenario.nameIsCustom && RATE_NAME.test(scenario.name);
+}
+
+/* A scenario still carrying a rate name keeps it in step with its inputs:
+   switching to a salary, another currency or another province must not
+   leave a tab called "$45/hr in Ontario" over a $90,000 salary in Quebec. */
+function withFreshName(scenario: SavedScenario): SavedScenario {
+  if (!hasRateName(scenario)) return scenario;
+  const name = scenarioAutoName(scenario.state);
+  return name && name !== scenario.name ? { ...scenario, name } : scenario;
+}
 
 /** True once the user has named the scenario; such a name is never replaced. */
 export function hasCustomName(scenario: SavedScenario): boolean {
-  return scenario.nameIsCustom ?? !AUTO_NAME.test(scenario.name);
+  return (
+    scenario.nameIsCustom ??
+    !(POSITIONAL_NAME.test(scenario.name) || RATE_NAME.test(scenario.name))
+  );
 }
 
 /** The fields that follow the user's location rather than a single job. */
@@ -398,7 +419,11 @@ export function useScenarios(freshDefaults?: () => Partial<CalculatorState>) {
       setScenarios((prev) =>
         prev.map((s) =>
           s.id === activeScenarioId
-            ? { ...s, state: normalizeState(state), updatedAt: Date.now() }
+            ? withFreshName({
+                ...s,
+                state: normalizeState(state),
+                updatedAt: Date.now(),
+              })
             : s,
         ),
       );
@@ -409,11 +434,13 @@ export function useScenarios(freshDefaults?: () => Partial<CalculatorState>) {
   const updateAllScenarios = useCallback(
     (updates: Partial<CalculatorState>): void => {
       setScenarios((prev) =>
-        prev.map((s) => ({
-          ...s,
-          state: { ...s.state, ...updates },
-          updatedAt: Date.now(),
-        })),
+        prev.map((s) =>
+          withFreshName({
+            ...s,
+            state: { ...s.state, ...updates },
+            updatedAt: Date.now(),
+          }),
+        ),
       );
     },
     [],

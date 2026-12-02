@@ -60,6 +60,37 @@ describe("useScenarios", () => {
     expect(result.current.scenarios[0]?.name).toBe("Acme offer");
   });
 
+  it("keeps a suggested name in step with the inputs it was read from", () => {
+    const { result } = renderHook(() => useScenarios(california));
+    const first = result.current.scenarios[0]!;
+    act(() =>
+      result.current.suggestScenarioName(first.id, "$45/hr in California"),
+    );
+
+    // Switching to a salary must not leave the tab quoting an hourly rate
+    act(() =>
+      result.current.updateActiveScenario({
+        ...first.state,
+        employmentType: "employee-salary",
+        calculationMode: "salaryToHourly",
+        targetSalary: 90000,
+      }),
+    );
+    expect(result.current.scenarios[0]?.name).toBe("$90,000/yr in California");
+
+    // Moving state renames it too; the untouched "New Job" keeps its name
+    act(() => result.current.updateAllScenarios({ region: "TX" }));
+    expect(result.current.scenarios.map((s) => s.name)).toEqual([
+      "$90,000/yr in Texas",
+      "New Job",
+    ]);
+
+    // A name the user typed is never replaced
+    act(() => result.current.renameScenario(first.id, "Acme offer"));
+    act(() => result.current.updateAllScenarios({ region: "NY" }));
+    expect(result.current.scenarios[0]?.name).toBe("Acme offer");
+  });
+
   it("refuses an eleventh scenario and leaves the active one alone", () => {
     const { result } = renderHook(() => useScenarios());
     // Two to start with; eight more reaches the cap

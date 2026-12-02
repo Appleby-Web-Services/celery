@@ -147,7 +147,7 @@ export function FooterContent() {
       <p className="text-sm text-muted-foreground">
         2026 tax rates. Estimates, not tax advice.{" "}
         <a
-          href="https://github.com/applebya/celery/issues"
+          href="https://github.com/Appleby-Web-Services/celery/issues"
           className="rounded-sm text-foreground underline decoration-rule underline-offset-4 hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           Report a wrong number

@@ -1,10 +1,11 @@
 # Celery Status
 
-_As of 2026-12-01, on branch `launch/design`, which sits on top of `launch/finish-unfinished` (neither merged nor deployed)._
+_As of 2026-12-02, on branch `launch/seo-qa`, cut from `main` at 5c696a3 (not merged or deployed)._
 
-Celery is live at https://celery.info from `main`. `launch/finish-unfinished` fixed the
-objective bugs an audit found; `launch/design` is the design and branding
-pass on top of it. Nothing below is on the live site until both are merged.
+Celery is live at https://celery.info from `main`, with the bug-fix and
+design passes (`launch/finish-unfinished`, `launch/design`) deployed.
+`launch/seo-qa` is the pre-launch QA and search-readiness pass. The items
+marked "this branch" below reach the live site when it is merged.
 
 Levels follow `~/dev/.claude/reference/definition-of-done.md`.
 
@@ -40,14 +41,21 @@ What works and has been checked on this branch.
 - [x] Scenario tabs are buttons: Tab, Enter and F2 select and rename them
 - [x] With country "another country", a scenario stays in its own currency
 - [x] An eleventh scenario is refused cleanly at the cap of 10
+- [x] A scenario nobody has named is called after its inputs ("$85/hr in
+      California") and follows them when the pay basis, currency or region
+      changes (this branch; it used to keep an old hourly rate)
+- [x] Ten tabs scroll inside the tab strip at any width (this branch; at
+      1024px the page used to be 483px too wide)
+- [x] The saved theme is applied before first paint (this branch; dark
+      visits used to open on a cream frame)
 - [x] PWA: installable, works offline after first visit
 - [x] State is saved in localStorage (there is no URL or shareable state)
 
 **Quality**
 
 - [x] `bun run typecheck` and `bun run lint` clean
-- [x] 106 unit tests passing (Vitest, 10 files)
-- [x] 50 end-to-end tests passing (Playwright, Chromium), each with PostHog
+- [x] 112 unit tests passing (Vitest, 10 files)
+- [x] 57 end-to-end tests passing (Playwright, Chromium), each with PostHog
       blocked and exchange rates mocked
 - [x] axe scan clean across onboarding, calculator (every section) and
       Compare at mobile and desktop widths, in light and dark
@@ -60,11 +68,18 @@ What works and has been checked on this branch.
 **Infrastructure**
 
 - [x] Deployed to https://celery.info via GitHub Pages
-- [x] Deploy now waits for typecheck, lint, unit and e2e tests (takes effect
-      once this branch is on `main`)
+- [x] Deploy waits for typecheck, lint, unit and e2e tests
 - [x] Daily uptime check workflow
-- [x] Title, meta description, Open Graph tags, JSON-LD, favicon, robots.txt,
-      sitemap.xml
+- [x] Title, meta description, canonical, robots meta, Open Graph and
+      Twitter tags with image alt text, JSON-LD (WebSite, WebApplication,
+      Organization), robots.txt
+- [x] `sitemap.xml` written at build time with the commit date as `lastmod`
+      (this branch)
+- [x] `favicon.ico`, a `404.html` in the site's own style, `llms.txt`, and a
+      `<noscript>` description for readers without JavaScript (this branch)
+- [x] Lighthouse, mobile preset, production on 2026-12-02: accessibility
+      100, best practices 100, SEO 100; performance 97 and 100 on two quiet
+      runs
 
 **Honesty**
 
@@ -80,6 +95,8 @@ What works and has been checked on this branch.
 - [x] One mark (`src/lib/mark.ts`), used in the header, favicon, PWA icons
       (with a separate maskable one), apple-touch icon, share image and as the
       stamp on the pay stub. `bun run brand` regenerates all of them
+- [x] `favicon.ico` and `404.html` are generated from the same mark by
+      `bun run brand` (this branch)
 - [x] Share image shows a real result: $85/hr -> $104,765 take-home,
       California, computed by the app's own code
 - [x] Manifest colours are the app's cream and green
@@ -97,15 +114,45 @@ evidence in the repository.
 - [x] PostHog capturing page views in production
 - [x] Named events for the main actions: `onboarding_completed`,
       `calculation_changed`, `scenario_added`, `compare_opened`,
-      `currency_switched` (on this branch; live after merge)
+      `currency_switched`
 - [ ] Confirm the events arrive in the PostHog project after deploy
 - [ ] Referral / UTM tracking checked
 
 **Search**
 
+Checked 2026-12-02: the site has no `google-site-verification` or
+`msvalidate.01` meta tag, no verification file in `public/`, and no TXT
+record on `celery.info`. Nothing is verified yet.
+
+- [x] IndexNow key file and `bun run indexnow` in the repo (this branch).
+      The key file is `public/d60bce4a6ce4f3690c256456e3a20b53.txt`
+- [ ] Run `bun run indexnow` once this branch is deployed. The deploy
+      workflow also tries it after every deploy
 - [ ] Google Search Console verified, sitemap submitted
+  1. Open https://search.google.com/search-console and add a property.
+     Choose "Domain" and enter `celery.info`.
+  2. Google shows a TXT record (`google-site-verification=...`). Add it at
+     the DNS host for `celery.info`, on the root (`@`), then press Verify.
+     DNS covers http, https and www in one go.
+  3. No DNS access? Add a "URL prefix" property for `https://celery.info/`
+     instead, choose the "HTML tag" method, paste the `content` value into
+     the commented `google-site-verification` tag in `index.html`,
+     uncomment it, merge and deploy, then press Verify.
+  4. In the property, open Sitemaps and submit
+     `https://celery.info/sitemap.xml`.
+  5. Open URL inspection, enter `https://celery.info/`, and press Request
+     indexing.
 - [ ] Bing Webmaster Tools verified
-- [ ] Confirm pages appear in search results
+  1. Open https://www.bing.com/webmasters and sign in.
+  2. If Search Console is verified, choose "Import from Google Search
+     Console". That verifies the site and brings the sitemap with it.
+  3. Otherwise add `https://celery.info/` by hand, choose the "HTML meta
+     tag" method, paste the `content` value into the commented
+     `msvalidate.01` tag in `index.html`, uncomment it, merge and deploy,
+     then press Verify. Submit `https://celery.info/sitemap.xml` under
+     Sitemaps.
+- [ ] Confirm pages appear in search results (search `site:celery.info` a
+      few days after the steps above)
 
 **Landing and support**
 
@@ -117,7 +164,8 @@ evidence in the repository.
 
 **Launch**
 
-- [ ] Merge and deploy `launch/finish-unfinished` and `launch/design`
+- [x] Merge and deploy `launch/finish-unfinished` and `launch/design`
+- [ ] Merge and deploy `launch/seo-qa`, then run `bun run indexnow`
 - [ ] After deploy, check the share image in a link-preview debugger; caches
       hold the old one
 - [ ] Reddit (r/webdev, r/reactjs, r/SideProject)
@@ -155,11 +203,21 @@ Things this branch deliberately did not decide.
       all.
 - [ ] **`user-added-files/logo-lg.png`** is still untracked in the repo
       root. Nothing uses it. Keep it somewhere else or delete it.
-- [ ] **`CLAUDE.md` was left alone by the design pass** and still gives the
-      old test counts (93 / 39) and calls Compare "side-by-side scenario
-      cards". It should also say: import `test` from `e2e/fixtures.ts`;
-      employment type is a radio group; `bun run privacy` and `bun run brand`
-      exist.
+- [ ] **What a search engine sees on a first visit.** A crawler lands on
+      the one-sentence onboarding screen, so the rendered page has about 40
+      words. The model list, privacy section and FAQ only appear after "Show
+      my take-home". Showing them below the onboarding sentence would give
+      crawlers real text and would allow FAQ structured data, which is left
+      out for now because the FAQ is not visible on that first screen. It
+      changes the first screen, so it is a design call.
+- [ ] **Copyright line.** The footer has none. Decide whose name goes on it
+      (Andrew Appleby or Appleby Web Services).
+- [ ] **Number inputs for extras show "15000", not "15,000".** The salary
+      field formats with commas; the extras fields are plain number inputs.
+- [ ] **The 404 page sets the wordmark in the system monospace font.** The
+      app's JetBrains Mono ships inside the hashed bundle, which a static
+      page cannot link to. Copying one font file into `public/fonts/` would
+      fix it for about 30 KB.
 - [ ] **Conversion fee is shown, not subtracted.** The fee line under
       take-home says so. Folding it into take-home is a change to the maths.
 

@@ -4,22 +4,67 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { visualizer } from "rollup-plugin-visualizer";
+import { execFileSync } from "node:child_process";
+import type { Plugin } from "vite";
+
+const SITE = "https://celery.info";
+
+/* Every indexable URL. The app is one page; add a path here when that
+   changes. `bun run indexnow` reads the deployed sitemap, so it follows. */
+const SITE_PATHS = ["/"];
+
+/* The day the site last changed: the commit being built, or today when
+   there is no git history to ask (a tarball, a shallow export). */
+function lastModified(): string {
+  try {
+    return execFileSync("git", ["log", "-1", "--format=%cI"], {
+      encoding: "utf8",
+    }).trim();
+  } catch {
+    return new Date().toISOString();
+  }
+}
+
+/* sitemap.xml is written at build time so its lastmod is real. A static
+   file in public/ either carries no date or one that somebody forgets. */
+function sitemap(): Plugin {
+  return {
+    name: "celery-sitemap",
+    apply: "build",
+    generateBundle() {
+      const lastmod = lastModified();
+      const urls = SITE_PATHS.map(
+        (path) =>
+          `  <url>\n    <loc>${SITE}${path}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`,
+      ).join("\n");
+      this.emitFile({
+        type: "asset",
+        fileName: "sitemap.xml",
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      });
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     visualizer({ filename: "bundle-stats.html", gzipSize: true }),
+    sitemap(),
     VitePWA({
       registerType: "autoUpdate",
       /* Inline the registration snippet instead of emitting registerSW.js.
          As a separate file it was a render-blocking request for ~300 ms and
          all it does is call navigator.serviceWorker.register. */
       injectRegister: "inline",
-      includeAssets: ["favicon.svg", "apple-touch-icon.png"],
+      includeAssets: ["favicon.svg", "favicon.ico", "apple-touch-icon.png"],
       manifest: {
+        id: "/",
         name: "Celery",
         short_name: "Celery",
+        lang: "en",
+        categories: ["finance", "productivity"],
         description:
           "Take-home pay for contractors and employees in the US and Canada.",
         /* The app's own cream and green: cream behind the splash screen and
@@ -56,6 +101,9 @@ export default defineConfig({
            1296 KiB. They are picked up by the runtime cache below on first
            real use instead. */
         globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
+        /* Not part of the app shell: the 404 page is only ever served by
+           GitHub Pages, and the share image only to link previews. */
+        globIgnores: ["404.html", "og-image.png"],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/api\.frankfurter\.dev\/.*/i,

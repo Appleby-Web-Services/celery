@@ -79,7 +79,35 @@ export function rateLabel(state: CalculatorState): string {
   ) {
     return `${plain(state.targetSalary, state.currency)}/yr`;
   }
-  return `${plain(state.hourlyRate, state.currency)}/hr`;
+  /* An hourly rate keeps its cents: $62.50/hr printed as "$63/hr" would
+     name a rate nobody typed. Whole rates still print without decimals. */
+  const whole = Number.isInteger(state.hourlyRate);
+  const symbol = plain(0, state.currency).replace("0", "");
+  const rate = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(state.hourlyRate);
+  return `${symbol}${rate}/hr`;
+}
+
+/**
+ * The name a scenario gets until the user types one: the pay as entered and
+ * where it is taxed, "$85/hr in California". Outside the US and Canada there
+ * is no region, so the name is the rate alone. Null while the rate is empty,
+ * so a half-typed figure never renames a tab to "$0/hr".
+ */
+export function scenarioAutoName(state: CalculatorState): string | null {
+  const entered =
+    state.employmentType === "contractor-retainer"
+      ? state.monthlyRetainer
+      : state.employmentType === "employee-salary" ||
+          state.calculationMode === "salaryToHourly"
+        ? state.targetSalary
+        : state.hourlyRate;
+  if (!(entered > 0)) return null;
+  const region = getRegion(state.country, state.region)?.name;
+  const rate = rateLabel(state);
+  return region ? `${rate} in ${region}` : rate;
 }
 
 function placeLabel(state: CalculatorState): string {

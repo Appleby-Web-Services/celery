@@ -1,0 +1,32 @@
+# Celery
+
+> Take-home pay calculator for contractors and employees in the United States and Canada. Free, no account. It runs in the browser at https://celery.info/.
+
+Celery turns an hourly rate, an annual salary or a monthly retainer into annual take-home pay and shows the result as a pay stub: gross pay, each tax, and what is left. The stub copies or downloads as an image.
+
+## What it estimates
+
+- 2026 federal income tax for the US and Canada, for one person filing alone
+- State and provincial income tax. Every Canadian province and territory has full brackets. California, New York and New Jersey have full brackets; other US states use one flat rate, which overstates tax on low and middle incomes
+- Payroll contributions: Social Security and Medicare, or CPP, CPP2 and EI. Contractors pay US self-employment tax or both halves of CPP
+- Pay in one of 20 currencies, converted first and then taxed where you live
+- Bonus, sign-on bonus, stipend, employer match and equity on top of base pay
+- Up to 10 saved scenarios, compared in one table
+
+## What it leaves out
+
+- Deductions and credits beyond the standard deduction and basic personal amounts
+- City and county taxes, state disability insurance, Ontario's surtax and health premium, Quebec's QPP and QPIP
+- 401(k) and RRSP contributions, dependants and joint filing
+- Tax anywhere outside the US and Canada
+
+The figures are estimates for comparing offers. They are not tax advice.
+
+## Privacy
+
+Figures are worked out on the device and saved in the browser's localStorage. Anonymous usage analytics (PostHog) record page views and clicks with text masked.
+
+## Links
+
+- [Calculator](https://celery.info/)
+- [Source code and issue tracker](https://github.com/Appleby-Web-Services/celery)
