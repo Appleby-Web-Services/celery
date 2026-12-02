@@ -3,6 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Sets the saved theme before the first paint. Without it every dark
+         visit opened on a cream frame until React mounted. Mirrors
+         src/hooks/useTheme.ts. -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("celery-theme");
+          var dark =
+            t === "dark" ||
+            (t !== "light" &&
+              matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
     <title>Celery: take-home pay calculator, contractor vs employee</title>
     <meta
       name="description"

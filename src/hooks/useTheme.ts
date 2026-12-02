@@ -8,9 +8,22 @@ function getSystemTheme(): 'light' | 'dark' {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
+/* The page background in each theme: MARK_COLORS.cream and .forest, and the
+   two theme-color tags in index.html. */
+const CHROME = { light: '#fbf9f5', dark: '#071009' } as const
+
 function applyTheme(theme: Theme) {
   const resolvedTheme = theme === 'auto' ? getSystemTheme() : theme
   document.documentElement.classList.toggle('dark', resolvedTheme === 'dark')
+  /* The browser picks a theme-color tag by the system scheme. When the theme
+     is forced the other way, both tags take the forced colour, so a dark page
+     does not sit under a cream address bar. */
+  document
+    .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+    .forEach((meta) => {
+      const own = meta.media.includes('dark') ? 'dark' : 'light'
+      meta.content = CHROME[theme === 'auto' ? own : resolvedTheme]
+    })
 }
 
 export function useTheme() {
