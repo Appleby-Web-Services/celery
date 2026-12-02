@@ -2,7 +2,9 @@
 
 Salary calculator. Spelled wrong on purpose.
 
-A lightweight, offline-first salary calculator for contractors and employees in Canada and the USA. Convert an hourly rate, salary or monthly retainer to annual take-home pay, with tax estimates and total comp extras. Live at https://celery.info.
+Celery works out take-home pay from an hourly rate, a salary or a monthly retainer, as a contractor or an employee, in any US state or Canadian province. The result is a pay stub you can copy as an image. Live at https://celery.info.
+
+![The Celery calculator: $85 an hour as a California contractor leaves $104,765 take-home a year, shown as a pay stub](docs/screenshot.png)
 
 ## Features
 
@@ -21,7 +23,7 @@ A lightweight, offline-first salary calculator for contractors and employees in 
 
 - **Vite 7** + **React 19** + **TypeScript** (strict)
 - **Tailwind CSS** + **shadcn/ui** for styling
-- **Vitest** for unit tests (106) and **Playwright** for end-to-end tests (50)
+- **Vitest** for unit tests (112) and **Playwright** for end-to-end tests (57)
 - **vite-plugin-pwa** for offline support
 - **PostHog** for anonymous usage analytics (page views, clicks, and a few named events; it sets a cookie)
 
@@ -52,8 +54,11 @@ bun run build
 # analytics-privacy and performance passes against a local preview server
 bun run verify
 
-# Regenerate the favicon, PWA icons and share image from src/lib/mark.ts
+# Regenerate the favicon, PWA icons, share image and 404 page from src/lib/mark.ts
 bun run brand
+
+# After a deploy: ask IndexNow search engines (Bing and others) to recrawl
+bun run indexnow
 ```
 
 `bun run a11y` on its own expects a preview server on port 4173
@@ -70,7 +75,12 @@ them. The privacy copy on the site depends on it passing.
 
 Pushing to `main` deploys to GitHub Pages at https://celery.info
 (`.github/workflows/deploy.yml`, custom domain in `public/CNAME`). The deploy
-job waits for typecheck, lint, unit tests and end-to-end tests.
+job waits for typecheck, lint, unit tests and end-to-end tests. A last,
+optional job runs `bun run indexnow`; it cannot fail the deploy.
+
+`sitemap.xml` is written during the build with the date of the commit being
+built. Unknown paths get `public/404.html`. Bugs and wrong numbers go to
+https://github.com/Appleby-Web-Services/celery/issues.
 
 ### Analytics
 
