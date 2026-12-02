@@ -6,17 +6,18 @@ Celery turns an hourly rate, an annual salary or a monthly retainer into annual 
 
 ## What it estimates
 
-- 2026 federal income tax for the US and Canada, for one person filing alone
-- State and provincial income tax. Every Canadian province and territory has full brackets. California, New York and New Jersey have full brackets; other US states use one flat rate, which overstates tax on low and middle incomes
-- Payroll contributions: Social Security and Medicare, or CPP, CPP2 and EI. Contractors pay US self-employment tax or both halves of CPP
+- Federal income tax for the US and Canada, for one person filing alone, for tax years 2026 and 2027. Each place uses the latest year its figures are published for
+- Provincial and territorial income tax for all 13, from the Canada Revenue Agency's payroll formulas, including Ontario's surtax and health premium and Quebec's abatement, QPP and QPIP
+- State income tax for every state that has one, and DC: brackets, standard deduction and personal exemption or credit for a single filer. A few states whose figures could not be confirmed are marked approximate on the result
+- Payroll contributions: Social Security and Medicare, or CPP, CPP2 and EI. Contractors pay US self-employment tax, with half deducted, or both halves of CPP
 - Pay in one of 20 currencies, converted first and then taxed where you live
 - Bonus, sign-on bonus, stipend, employer match and equity on top of base pay
 - Up to 10 saved scenarios, compared in one table
 
 ## What it leaves out
 
-- Deductions and credits beyond the standard deduction and basic personal amounts
-- City and county taxes, state disability insurance, Ontario's surtax and health premium, Quebec's QPP and QPIP
+- Most credits for low incomes, the QBI deduction and business expenses
+- City, county and school district taxes, and state disability and paid-leave contributions
 - 401(k) and RRSP contributions, dependants and joint filing
 - Tax anywhere outside the US and Canada
 
