@@ -20,35 +20,41 @@ const CompareView = lazy(() =>
 );
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FooterContent } from "@/components/FooterContent";
-import { useScenarios, getScenarioName } from "@/hooks/useScenarios";
+import {
+  useScenarios,
+  getScenarioName,
+  MAX_SCENARIOS,
+} from "@/hooks/useScenarios";
+import { TAGLINE } from "@/lib/brand";
 import { analytics } from "@/lib/analytics";
 import { useTheme } from "@/hooks/useTheme";
 import { DEFAULT_STATE, type CalculatorState, type Currency } from "@/types";
 
-// Currency options for "Other" country selection
-const CURRENCY_OPTIONS: { value: Currency; label: string; flag: string }[] = [
-  { value: "USD", label: "US Dollar", flag: "🇺🇸" },
-  { value: "CAD", label: "Canadian Dollar", flag: "🇨🇦" },
-  { value: "EUR", label: "Euro", flag: "🇪🇺" },
-  { value: "GBP", label: "British Pound", flag: "🇬🇧" },
-  { value: "AUD", label: "Australian Dollar", flag: "🇦🇺" },
-  { value: "NZD", label: "New Zealand Dollar", flag: "🇳🇿" },
-  { value: "CHF", label: "Swiss Franc", flag: "🇨🇭" },
-  { value: "JPY", label: "Japanese Yen", flag: "🇯🇵" },
-  { value: "INR", label: "Indian Rupee", flag: "🇮🇳" },
-  { value: "BRL", label: "Brazilian Real", flag: "🇧🇷" },
-  { value: "MXN", label: "Mexican Peso", flag: "🇲🇽" },
-  { value: "SGD", label: "Singapore Dollar", flag: "🇸🇬" },
-  { value: "HKD", label: "Hong Kong Dollar", flag: "🇭🇰" },
-  { value: "SEK", label: "Swedish Krona", flag: "🇸🇪" },
-  { value: "NOK", label: "Norwegian Krone", flag: "🇳🇴" },
-  { value: "DKK", label: "Danish Krone", flag: "🇩🇰" },
-  { value: "PLN", label: "Polish Zloty", flag: "🇵🇱" },
-  { value: "CZK", label: "Czech Koruna", flag: "🇨🇿" },
-  { value: "ILS", label: "Israeli Shekel", flag: "🇮🇱" },
-  { value: "ZAR", label: "South African Rand", flag: "🇿🇦" },
+// Currency options for the "another country" selection
+const CURRENCY_OPTIONS: { value: Currency; label: string }[] = [
+  { value: "USD", label: "US dollars" },
+  { value: "CAD", label: "Canadian dollars" },
+  { value: "EUR", label: "euros" },
+  { value: "GBP", label: "British pounds" },
+  { value: "AUD", label: "Australian dollars" },
+  { value: "NZD", label: "New Zealand dollars" },
+  { value: "CHF", label: "Swiss francs" },
+  { value: "JPY", label: "Japanese yen" },
+  { value: "INR", label: "Indian rupees" },
+  { value: "BRL", label: "Brazilian reais" },
+  { value: "MXN", label: "Mexican pesos" },
+  { value: "SGD", label: "Singapore dollars" },
+  { value: "HKD", label: "Hong Kong dollars" },
+  { value: "SEK", label: "Swedish kronor" },
+  { value: "NOK", label: "Norwegian kroner" },
+  { value: "DKK", label: "Danish kroner" },
+  { value: "PLN", label: "Polish zloty" },
+  { value: "CZK", label: "Czech koruna" },
+  { value: "ILS", label: "Israeli shekels" },
+  { value: "ZAR", label: "South African rand" },
 ];
-import { Check, Plus, X, BarChart3, MapPin } from "lucide-react";
+import { Pencil, Plus, X } from "lucide-react";
+import { CeleryMark } from "@/components/CeleryMark";
 import { countries, getCountry, getHolidayCount } from "@/data/holidays-2026";
 import {
   Select,
@@ -57,6 +63,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+/* Inline selects for the onboarding sentence: the choice reads as a word in
+   the sentence, underlined in green, not as a form field. */
+const INLINE_SELECT =
+  "inline-flex h-auto w-auto gap-1 rounded-none border-0 border-b-2 border-primary bg-transparent px-0.5 py-0 text-[length:inherit] font-semibold text-primary shadow-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-transparent dark:hover:bg-transparent data-[size=default]:h-auto [&_svg]:size-5 [&_svg]:text-primary [&_svg]:opacity-100";
+
+/* The location selects in the nav: plain text until hovered or focused. */
+const NAV_SELECT =
+  "h-8 w-auto gap-1 border-0 bg-transparent px-1.5 text-sm font-medium shadow-none hover:bg-muted dark:bg-transparent dark:hover:bg-muted data-[size=default]:h-8";
 
 type ViewMode = "calculator" | "compare";
 
@@ -150,10 +165,18 @@ function App() {
     return localStorage.getItem("celery-location-confirmed") === "true";
   });
 
-  // Auto-save indicator
+  /* "Saved" is said once per visit, after the first burst of edits. It used
+     to pop up a second after every keystroke, which is a lot of reassurance
+     for a page that saves all the time. */
   const [showSaved, setShowSaved] = useState(false);
+  const savedShownRef = useRef(false);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /* Tab buttons by scenario id, so focus can go back to a tab after a rename
+     or to its neighbour after a delete. */
+  const tabRefs = useRef(new Map<string, HTMLButtonElement>());
+  const focusTabRef = useRef<string | null>(null);
 
   /* Warm the lazy view chunks once the first screen is up. The onboarding
      screen does not need them, but the very next thing a visitor does is
@@ -171,6 +194,13 @@ function App() {
     const t = setTimeout(warm, 300);
     return () => clearTimeout(t);
   }, []);
+
+  // A rename that came from the keyboard hands focus back to its tab
+  useEffect(() => {
+    if (editingTabId || !focusTabRef.current) return;
+    tabRefs.current.get(focusTabRef.current)?.focus();
+    focusTabRef.current = null;
+  }, [editingTabId]);
 
   // Get current state from active scenario
   const activeScenario = getActiveScenario();
@@ -190,19 +220,26 @@ function App() {
       }
 
       debounceRef.current = setTimeout(() => {
-        setShowSaved(true);
         // Once per burst of edits, not once per keystroke
         analytics.calculationChanged(newState);
 
-        if (saveTimeoutRef.current) {
-          clearTimeout(saveTimeoutRef.current);
-        }
+        if (savedShownRef.current) return;
+        savedShownRef.current = true;
+        setShowSaved(true);
         saveTimeoutRef.current = setTimeout(() => {
           setShowSaved(false);
-        }, 1500);
+        }, 4000);
       }, 1000);
     },
     [updateActiveScenario, currentState.currency],
+  );
+
+  useEffect(
+    () => () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    },
+    [],
   );
 
   const handleSelectScenario = useCallback(
@@ -213,14 +250,24 @@ function App() {
     [setActiveScenarioId],
   );
 
+  const atScenarioCap = scenarios.length >= MAX_SCENARIOS;
+
   const handleCreateScenario = useCallback(() => {
     const newId = createScenario();
+    if (!newId) return;
     // Auto-enter edit mode for the new tab, showing the name it was given
     setEditingTabId(newId);
     setEditingName(getScenarioName(scenarios.length));
+    focusTabRef.current = newId;
     setViewMode("calculator");
     analytics.scenarioAdded(scenarios.length + 1);
   }, [createScenario, scenarios.length]);
+
+  const startRename = useCallback((id: string, currentName: string) => {
+    setEditingTabId(id);
+    setEditingName(currentName);
+    focusTabRef.current = id;
+  }, []);
 
   /* Commit the rename field. A name left as it was is not a rename, so it
      does not mark the scenario as user-named. */
@@ -239,13 +286,16 @@ function App() {
   }, [scenarios.length]);
 
   const handleDeleteScenario = useCallback(
-    (id: string, e: React.MouseEvent) => {
-      e.stopPropagation();
-      if (scenarios.length > 1) {
-        deleteScenario(id);
+    (id: string) => {
+      if (scenarios.length <= 1) return;
+      deleteScenario(id);
+      // The first remaining tab becomes active; send keyboard focus there
+      const next = scenarios.find((s) => s.id !== id);
+      if (next) {
+        requestAnimationFrame(() => tabRefs.current.get(next.id)?.focus());
       }
     },
-    [deleteScenario, scenarios.length],
+    [deleteScenario, scenarios],
   );
 
   // Remember last-selected region per country
@@ -313,125 +363,120 @@ function App() {
 
   const currentCountry = getCountry(currentState.country);
   const canCompare = scenarios.length >= 2;
+  const regionWord = currentState.country === "CA" ? "province" : "state";
 
-  // Show location confirmation screen for first-time users
+  const countryItems = (
+    <>
+      {countries.map((c) => (
+        <SelectItem key={c.code} value={c.code}>
+          {c.name}
+        </SelectItem>
+      ))}
+      <SelectItem value="OTHER">another country</SelectItem>
+    </>
+  );
+  const regionItems = currentCountry?.regions.map((r) => (
+    <SelectItem key={r.code} value={r.code}>
+      {r.name}
+    </SelectItem>
+  ));
+
+  /* First visit: one sentence to finish. The location it sets is saved as it
+     is chosen, so a reload before confirming keeps it. */
   if (!locationConfirmed) {
     return (
       /* A landmark here as well as on the main view: a first-time visitor
          (and so any cold Lighthouse run) only ever sees this branch. */
-      <main className="min-h-screen bg-background flex items-center justify-center p-4">
-        <div className="max-w-md w-full text-center space-y-8">
-          <div className="space-y-4">
-            <img
-              src="/logo.webp"
-              alt="Celery logo"
-              width={136}
-              height={160}
-              className="h-16 w-auto mx-auto"
-            />
-            <h1 className="text-3xl font-semibold tracking-tight">Celery</h1>
-            <p className="text-muted-foreground">The Salary Calculator</p>
+      <main className="flex min-h-screen items-center bg-background px-5 py-10 sm:px-8">
+        <div className="mx-auto w-full max-w-xl">
+          <div className="flex items-center gap-2">
+            <CeleryMark className="size-12 shrink-0" />
+            <h1 className="font-mono text-4xl font-bold tracking-tight text-primary">
+              celery
+            </h1>
           </div>
+          <p className="mt-2 text-muted-foreground">{TAGLINE}</p>
 
-          <div className="bg-card border rounded-xl p-6 space-y-6 text-left">
-            <div className="space-y-2">
-              <h2 className="text-lg font-medium">Let's get started</h2>
-              <p className="text-sm text-muted-foreground">
-                First, tell us where you pay taxes so we can estimate your
-                take-home pay using 2026 tax brackets. Results are estimates,
-                not tax advice.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Country</label>
-                <Select
-                  value={currentState.country}
-                  onValueChange={handleCountryChange}
+          <p className="mt-12 text-2xl leading-[1.9] font-medium sm:text-3xl sm:leading-[1.8]">
+            I pay tax in{" "}
+            {/* Each clause stays on one line, so a narrow screen breaks the
+                sentence between clauses and never strands the comma. */}
+            <span className="whitespace-nowrap">
+              <Select
+                value={currentState.country}
+                onValueChange={handleCountryChange}
+              >
+                <SelectTrigger
+                  className={INLINE_SELECT}
+                  aria-label="Select country"
                 >
-                  <SelectTrigger className="w-full" aria-label="Select country">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>{countryItems}</SelectContent>
+              </Select>
+              ,
+            </span>{" "}
+            {currentState.country !== "OTHER" ? (
+              <span className="whitespace-nowrap">
+                in{" "}
+                <Select
+                  value={currentState.region}
+                  onValueChange={handleRegionChange}
+                >
+                  <SelectTrigger
+                    className={INLINE_SELECT}
+                    aria-label={`Select ${regionWord}`}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>{regionItems}</SelectContent>
+                </Select>
+                .
+              </span>
+            ) : (
+              <span className="whitespace-nowrap">
+                paid in{" "}
+                <Select
+                  value={currentState.currency}
+                  onValueChange={handleCurrencyChange}
+                >
+                  <SelectTrigger
+                    className={INLINE_SELECT}
+                    aria-label="Select currency"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {countries.map((c) => (
-                      <SelectItem key={c.code} value={c.code}>
-                        {c.flag} {c.name}
+                    {CURRENCY_OPTIONS.map((c) => (
+                      <SelectItem key={c.value} value={c.value}>
+                        {c.label}
                       </SelectItem>
                     ))}
-                    <SelectItem value="OTHER">🌍 Other</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-
-              {/* Show region dropdown for CA/US only */}
-              {currentState.country !== "OTHER" && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">
-                    {currentState.country === "CA" ? "Province" : "State"}
-                  </label>
-                  <Select
-                    value={currentState.region}
-                    onValueChange={handleRegionChange}
-                  >
-                    <SelectTrigger
-                      className="w-full"
-                      aria-label={`Select ${currentState.country === "CA" ? "province" : "state"}`}
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {currentCountry?.regions.map((r) => (
-                        <SelectItem key={r.code} value={r.code}>
-                          {r.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {/* Show currency picker for Other countries */}
-              {currentState.country === "OTHER" && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Currency</label>
-                  <Select
-                    value={currentState.currency}
-                    onValueChange={handleCurrencyChange}
-                  >
-                    <SelectTrigger
-                      className="w-full"
-                      aria-label="Select currency"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CURRENCY_OPTIONS.map((c) => (
-                        <SelectItem key={c.value} value={c.value}>
-                          {c.flag} {c.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">
-                    Tax estimates are not available for this country
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <button
-              onClick={handleConfirmLocation}
-              className="w-full py-3 px-4 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
-            >
-              Calculate My Salary →
-            </button>
-          </div>
-
-          <p className="text-xs text-muted-foreground">
-            Your salary inputs are saved in your browser. Anonymous usage
-            analytics (PostHog) are collected.
+                .
+              </span>
+            )}
           </p>
+
+          <button
+            onClick={handleConfirmLocation}
+            className="mt-10 rounded-md bg-primary px-5 py-3 font-medium text-primary-foreground hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          >
+            Show my take-home
+          </button>
+
+          <div className="mt-12 space-y-1 border-t border-rule pt-4 text-sm text-muted-foreground">
+            <p>
+              {currentState.country === "OTHER"
+                ? "Celery only estimates tax for the US and Canada. Elsewhere you get pay before tax."
+                : "2026 brackets, single filer. An estimate, not tax advice."}
+            </p>
+            <p>
+              Your figures stay in your browser. Anonymous usage analytics are
+              collected.
+            </p>
+          </div>
         </div>
       </main>
     );
@@ -441,27 +486,24 @@ function App() {
     <div className="min-h-screen bg-background">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         {/* Header */}
-        <header className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-2">
-            <img
-              src="/logo.webp"
-              alt="Celery logo"
-              width={136}
-              height={160}
-              className="h-8 w-auto"
-            />
-            <h1 className="text-xl font-semibold tracking-tight">Celery</h1>
-            <span className="text-sm text-muted-foreground hidden sm:inline mt-0.5">
-              The Salary Calculator
-            </span>
+        <header className="mb-5 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-x-4">
+            <div className="flex items-center gap-1">
+              <CeleryMark className="size-8 shrink-0" />
+              <h1 className="font-mono text-2xl leading-none font-bold tracking-tight text-primary">
+                celery
+              </h1>
+            </div>
+            <p className="hidden truncate pt-1 text-sm text-muted-foreground md:block">
+              {TAGLINE}
+            </p>
           </div>
-          <div className="flex items-center gap-3">
-            {showSaved && (
-              <div className="celery-slide-in flex items-center gap-1 text-xs text-primary">
-                <Check className="h-3 w-3" />
-                Saved
-              </div>
-            )}
+          <div className="flex shrink-0 items-center gap-3">
+            <span role="status" className="text-xs text-muted-foreground">
+              {showSaved && (
+                <span className="celery-fade">Saved in this browser</span>
+              )}
+            </span>
             <ThemeToggle />
           </div>
         </header>
@@ -470,10 +512,11 @@ function App() {
             selector takes its own row above the tabs, and the tab strip
             scrolls sideways on its own if there are more tabs than fit, so
             the page itself never grows wider than the viewport. */}
-        <nav className="mb-6">
-          <div className="flex flex-wrap items-center gap-x-1 border-b border-border">
-            {/* Scenario tabs */}
-            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto lg:flex-none">
+        <nav className="mb-6" aria-label="Scenarios and location">
+          <div className="flex flex-wrap items-center gap-x-1 border-b border-rule">
+            {/* Scenario tabs. ph-no-capture: tab names can carry a rate, so
+                clicks here are not sent to analytics at all. */}
+            <div className="ph-no-capture -mb-px flex min-w-0 flex-1 items-center overflow-x-auto [mask-image:linear-gradient(to_right,#000_calc(100%-20px),transparent)] lg:flex-none lg:[mask-image:none]">
               {scenarios.map((scenario, index) => {
                 const isActive =
                   scenario.id === activeScenarioId && viewMode === "calculator";
@@ -484,21 +527,11 @@ function App() {
                 return (
                   <div
                     key={scenario.id}
-                    className={`
-                    group relative shrink-0 px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer
-                    ${
+                    className={`group relative flex shrink-0 items-center border-b-2 text-sm font-medium ${
                       isActive
-                        ? "text-foreground"
-                        : "text-muted-foreground hover:text-foreground"
-                    }
-                  `}
-                    onClick={() => handleSelectScenario(scenario.id)}
-                    onDoubleClick={(e) => {
-                      e.stopPropagation();
-                      setEditingTabId(scenario.id);
-                      setEditingName(displayName);
-                    }}
-                    title={displayName}
+                        ? "border-primary text-foreground"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
                   >
                     {isEditing ? (
                       <input
@@ -516,33 +549,61 @@ function App() {
                             setEditingTabId(null);
                           }
                         }}
-                        onClick={(e) => e.stopPropagation()}
                         autoFocus
-                        className="bg-transparent border-b border-primary outline-none w-full max-w-[200px]"
+                        className="mx-3 my-2 w-44 max-w-[200px] border-b border-primary bg-transparent py-0.5 text-foreground outline-none"
                       />
                     ) : (
-                      <span className="block truncate max-w-[200px]">
-                        {displayName}
-                      </span>
-                    )}
-                    {/* Delete button, top-right. Shown on hover or keyboard
-                        focus, and always on the active tab: touch screens
-                        have no hover, so there a tap selects the tab and
-                        reveals it. */}
-                    {scenarios.length > 1 && !isEditing && (
+                      /* A real button: Tab reaches it, Enter or Space selects
+                         it, F2 renames it. Double-click still renames too. */
                       <button
-                        onClick={(e) => handleDeleteScenario(scenario.id, e)}
-                        className={`absolute top-0 right-0 p-0.5 rounded-full bg-muted hover:bg-destructive/20 hover:text-destructive transition-all group-hover:opacity-100 focus-visible:opacity-100 ${
-                          isActive ? "opacity-100" : "opacity-0"
+                        type="button"
+                        ref={(el) => {
+                          if (el) tabRefs.current.set(scenario.id, el);
+                          else tabRefs.current.delete(scenario.id);
+                        }}
+                        title={displayName}
+                        aria-current={isActive ? "true" : undefined}
+                        aria-keyshortcuts="F2"
+                        onClick={() => handleSelectScenario(scenario.id)}
+                        onDoubleClick={() =>
+                          startRename(scenario.id, displayName)
+                        }
+                        onKeyDown={(e) => {
+                          if (e.key === "F2") {
+                            e.preventDefault();
+                            startRename(scenario.id, displayName);
+                          }
+                        }}
+                        className={`block max-w-[220px] truncate rounded-sm py-2.5 pl-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${
+                          isActive ? "pr-1" : "pr-3"
                         }`}
-                        aria-label={`Delete ${displayName}`}
                       >
-                        <X className="h-3 w-3" />
+                        {displayName}
                       </button>
                     )}
-                    {/* Active indicator */}
-                    {isActive && (
-                      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
+                    {/* Rename and delete sit on the active tab, where touch
+                        and keyboard can both reach them. */}
+                    {isActive && !isEditing && (
+                      <span className="flex items-center pr-1">
+                        <button
+                          type="button"
+                          onClick={() => startRename(scenario.id, displayName)}
+                          aria-label={`Rename ${displayName}`}
+                          className="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                          <Pencil className="size-3" aria-hidden="true" />
+                        </button>
+                        {scenarios.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteScenario(scenario.id)}
+                            aria-label={`Delete ${displayName}`}
+                            className="inline-flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                          >
+                            <X className="size-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </span>
                     )}
                   </div>
                 );
@@ -550,11 +611,17 @@ function App() {
 
               {/* Add tab button */}
               <button
+                type="button"
                 onClick={handleCreateScenario}
-                className="flex shrink-0 items-center gap-1 px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Add scenario"
+                aria-disabled={atScenarioCap}
+                className="flex shrink-0 items-center gap-1 rounded-sm px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                aria-label={
+                  atScenarioCap
+                    ? `Add scenario (limit of ${MAX_SCENARIOS} reached)`
+                    : "Add scenario"
+                }
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Add</span>
               </button>
             </div>
@@ -563,29 +630,18 @@ function App() {
             <div className="hidden flex-1 lg:block" />
 
             {/* Location selector */}
-            <div className="order-first flex w-full min-w-0 items-center gap-2 px-3 py-1.5 border-b-2 border-transparent lg:order-none lg:w-auto">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-              <span className="text-xs text-muted-foreground hidden sm:inline">
-                My location
+            <div className="order-first flex w-full min-w-0 items-center gap-1 py-1 lg:order-none lg:w-auto">
+              <span className="shrink-0 text-sm text-muted-foreground">
+                I pay tax in
               </span>
               <Select
                 value={currentState.country}
                 onValueChange={handleCountryChange}
               >
-                <SelectTrigger
-                  aria-label="Country"
-                  className="h-7 w-[145px] text-xs border-0 bg-transparent px-2 focus:ring-0 focus:ring-offset-0"
-                >
+                <SelectTrigger aria-label="Country" className={NAV_SELECT}>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
-                  {countries.map((c) => (
-                    <SelectItem key={c.code} value={c.code}>
-                      {c.flag} {c.name}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value="OTHER">🌍 Other</SelectItem>
-                </SelectContent>
+                <SelectContent>{countryItems}</SelectContent>
               </Select>
               {/* Show region dropdown for CA/US only */}
               {currentState.country !== "OTHER" && (
@@ -597,17 +653,11 @@ function App() {
                     aria-label={
                       currentState.country === "CA" ? "Province" : "State"
                     }
-                    className="h-7 w-auto min-w-[8rem] text-xs border-0 bg-transparent px-2 focus:ring-0 focus:ring-offset-0"
+                    className={`${NAV_SELECT} min-w-0 shrink`}
                   >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
-                    {currentCountry?.regions.map((r) => (
-                      <SelectItem key={r.code} value={r.code}>
-                        {r.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
+                  <SelectContent>{regionItems}</SelectContent>
                 </Select>
               )}
               {/* Show currency dropdown for Other countries */}
@@ -618,14 +668,14 @@ function App() {
                 >
                   <SelectTrigger
                     aria-label="Currency"
-                    className="h-7 w-[90px] text-xs border-0 bg-transparent px-2 focus:ring-0 focus:ring-offset-0"
+                    className={`${NAV_SELECT} font-mono`}
                   >
-                    <SelectValue />
+                    <SelectValue>{currentState.currency}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {CURRENCY_OPTIONS.map((c) => (
                       <SelectItem key={c.value} value={c.value}>
-                        {c.flag} {c.value}
+                        {c.value}, {c.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -636,21 +686,16 @@ function App() {
             {/* Compare tab */}
             {canCompare && (
               <button
+                type="button"
                 onClick={handleOpenCompare}
-                className={`
-                  relative flex shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors
-                  ${
-                    viewMode === "compare"
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }
-                `}
+                aria-current={viewMode === "compare" ? "true" : undefined}
+                className={`-mb-px shrink-0 rounded-sm border-b-2 px-3 py-2.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${
+                  viewMode === "compare"
+                    ? "border-primary text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
               >
-                <BarChart3 className="h-4 w-4" />
-                <span>Compare</span>
-                {viewMode === "compare" && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
-                )}
+                Compare
               </button>
             )}
           </div>
@@ -660,30 +705,23 @@ function App() {
         <main>
           <Suspense fallback={<div className="min-h-[60vh]" aria-hidden />}>
             {viewMode === "calculator" ? (
-              <div key="calculator" className="celery-fade-up">
-                <Calculator
-                  state={currentState}
-                  onChange={handleStateChange}
-                  onAutoName={(name) => {
-                    if (activeScenarioId) {
-                      suggestScenarioName(activeScenarioId, name);
-                    }
-                  }}
-                />
-              </div>
+              <Calculator
+                key="calculator"
+                state={currentState}
+                onChange={handleStateChange}
+                onAutoName={(name) => {
+                  if (activeScenarioId) {
+                    suggestScenarioName(activeScenarioId, name);
+                  }
+                }}
+              />
             ) : (
-              <div key="compare" className="celery-fade-up">
-                <CompareView scenarios={scenarios} />
-              </div>
+              <CompareView key="compare" scenarios={scenarios} />
             )}
           </Suspense>
         </main>
 
-        {/* Footer */}
         <FooterContent />
-        <footer className="text-center mt-8 pb-4 text-[10px] text-muted-foreground">
-          <p>2026 tax rates · Estimates only · Saved locally</p>
-        </footer>
       </div>
     </div>
   );
