@@ -138,6 +138,11 @@ export function FooterContent() {
             tell visits apart.
           </p>
           <p>
+            <strong className="font-semibold">Visit counts</strong> come from
+            Cloudflare Web Analytics, which counts page views and load speed
+            without cookies.
+          </p>
+          <p>
             <strong className="font-semibold">Exchange rates</strong> come from
             the Frankfurter API. The request names currencies and no amounts.
           </p>
