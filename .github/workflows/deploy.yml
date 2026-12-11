@@ -32,6 +32,8 @@ jobs:
         env:
           VITE_PUBLIC_POSTHOG_KEY: phc_jlOJikl8Mjn1BEQsKde2Quzw9AwdccP4EZQ1MUolSvn
           VITE_PUBLIC_POSTHOG_HOST: https://us.i.posthog.com
+          # Cloudflare Web Analytics site token (public). Empty = beacon off.
+          VITE_CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
