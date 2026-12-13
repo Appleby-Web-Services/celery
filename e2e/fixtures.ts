@@ -3,14 +3,14 @@ import { test as base, expect, type Page } from "@playwright/test";
 export const FRANKFURTER = /api\.frankfurter\.dev/;
 
 /*
-  Every test runs with PostHog blocked and exchange rates mocked, so a run
+  Every test runs with the Cloudflare beacon blocked and exchange rates mocked, so a run
   never reports a visit and never depends on the network. A test that needs
   different rates, or none, registers its own route: page routes win over
   these context routes.
 */
 export const test = base.extend({
   context: async ({ context }, provide) => {
-    await context.route(/posthog\.com/, (route) => route.abort());
+    await context.route(/cloudflareinsights\.com/, (route) => route.abort());
     await context.route(FRANKFURTER, (route) =>
       route.fulfill({
         contentType: "application/json",

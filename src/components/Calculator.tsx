@@ -1096,7 +1096,7 @@ export function Calculator({ state, onChange, onAutoName }: CalculatorProps) {
               block: "start",
             })
           }
-          className="ph-no-capture fixed inset-x-0 bottom-0 z-40 flex items-baseline justify-between gap-3 border-t border-foreground bg-paper px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] text-left lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 flex items-baseline justify-between gap-3 border-t border-foreground bg-paper px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] text-left lg:hidden"
         >
           <span className="text-sm font-medium">
             Take-home

@@ -64,15 +64,15 @@ What works and has been checked on this branch.
 - [x] `bun run typecheck` and `bun run lint` clean
 - [x] 166 unit tests passing (Vitest, 11 files), including hand-worked tax
       cases and a data-integrity test
-- [x] 60 end-to-end tests passing (Playwright, Chromium), each with PostHog
-      blocked and exchange rates mocked
+- [x] 60 end-to-end tests passing (Playwright, Chromium), each with the
+      Cloudflare beacon blocked and exchange rates mocked
 - [x] axe scan clean across onboarding, calculator (every section) and
       Compare at mobile and desktop widths, in light and dark
       (`bun run a11y`, 36 states)
-- [x] `bun run privacy` intercepts what the production build sends to PostHog
-      and fails on any figure, scenario name, clicked text or attribute
+- [x] `bun run privacy` intercepts every request the production build makes
+      to another site and fails on an unnamed site, a figure or a scenario name
 - [x] `bun run verify` runs typecheck, lint, unit tests, build, a11y,
-      analytics privacy and perf
+      request privacy and perf
 
 **Infrastructure**
 
@@ -93,9 +93,9 @@ What works and has been checked on this branch.
 **Honesty**
 
 - [x] Onboarding says tax results are estimates, not "the correct" brackets
-- [x] PostHog autocapture masks clicked text and attributes, so the privacy
-      copy can say "your figures stay in your browser; anonymous usage
-      analytics are collected", and does: onboarding, footer, FAQ, JSON-LD
+- [x] Nothing but a cookieless visit count leaves the browser, so the privacy
+      copy says "your figures stay in your browser; visits are counted without
+      cookies": onboarding, footer, FAQ, JSON-LD
 - [x] The footer lists what the tax model does and what it leaves out, line
       by line against `src/lib/tax.ts`
 
@@ -121,11 +121,10 @@ evidence in the repository.
 
 **Analytics**
 
-- [x] PostHog capturing page views in production
-- [x] Named events for the main actions: `onboarding_completed`,
-      `calculation_changed`, `scenario_added`, `compare_opened`,
-      `currency_switched`
-- [ ] Confirm the events arrive in the PostHog project after deploy
+- [x] PostHog removed (Dec 2026, Andrew: Celery is an exception for income
+      privacy); visits are counted by Cloudflare Web Analytics only
+- [ ] Add the Cloudflare Web Analytics site and set the `CF_BEACON_TOKEN`
+      repo variable
 - [ ] Referral / UTM tracking checked
 
 **Search**

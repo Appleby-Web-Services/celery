@@ -59,7 +59,7 @@ const faqs = [
   {
     question: "Is my data saved or shared?",
     answer:
-      "Saved, in your browser's localStorage. Your figures stay in your browser. Anonymous usage analytics are collected, with the text of anything you click masked.",
+      "Saved, in your browser's localStorage. Your figures stay in your browser. Visits are counted by Cloudflare Web Analytics, without cookies, and nothing you type goes with them.",
   },
   {
     question: "How do I compare job offers?",
@@ -126,16 +126,6 @@ export function FooterContent() {
             </strong>{" "}
             Celery works everything out on your device and saves it in
             localStorage. There is no Celery server to send it to.
-          </p>
-          <p>
-            <strong className="font-semibold">
-              Anonymous usage analytics are collected.
-            </strong>{" "}
-            PostHog counts page views and clicks. It records a click as the kind
-            of element you clicked, with its text and attributes masked, so no
-            rate, salary or scenario name goes with it. A few named events carry
-            your country, employment type and currency. PostHog sets a cookie to
-            tell visits apart.
           </p>
           <p>
             <strong className="font-semibold">Visit counts</strong> come from

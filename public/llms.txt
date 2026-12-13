@@ -25,7 +25,7 @@ The figures are estimates for comparing offers. They are not tax advice.
 
 ## Privacy
 
-Figures are worked out on the device and saved in the browser's localStorage. Anonymous usage analytics (PostHog) record page views and clicks with text masked.
+Figures are worked out on the device and saved in the browser's localStorage. Visits are counted by Cloudflare Web Analytics, without cookies.
 
 ## Links
 

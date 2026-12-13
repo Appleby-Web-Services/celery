@@ -148,7 +148,7 @@ for (const vp of VIEWPORTS) {
       colorScheme: vp.dark ? "dark" : "light",
     });
     /* A scan is not a visit. Keep it out of the production analytics. */
-    await ctx.route(/posthog\.com/, (route) => route.abort());
+    await ctx.route(/cloudflareinsights\.com/, (route) => route.abort());
     /* Nor does it depend on the network: fixed exchange rates. */
     await ctx.route(/api\.frankfurter\.dev/, (route) =>
       route.fulfill({

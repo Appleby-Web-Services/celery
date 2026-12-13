@@ -1,6 +1,6 @@
 /*
   Design-review screenshots: every main view at desktop and phone widths, in
-  light and dark. Headless only. PostHog is blocked and Frankfurter is mocked,
+  light and dark. Headless only. the Cloudflare beacon is blocked and Frankfurter is mocked,
   so a run neither reports a visit nor depends on the network.
 
   Usage: bun run tools/shots.ts <outDir> <label> [url]
@@ -68,7 +68,7 @@ async function context(
     timezoneId: "America/Los_Angeles",
     colorScheme: opts.dark ? "dark" : "light",
   });
-  await ctx.route(/posthog\.com/, (route) => route.abort());
+  await ctx.route(/cloudflareinsights\.com/, (route) => route.abort());
   await ctx.route(/api\.frankfurter\.dev/, (route) =>
     route.fulfill({
       contentType: "application/json",

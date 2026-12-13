@@ -1,5 +1,5 @@
 /*
-  Runs the a11y, analytics-privacy and perf harnesses against a real preview
+  Runs the a11y, request-privacy and perf harnesses against a real preview
   server.
 
   measure-perf.ts and audit-a11y.ts both default to http://localhost:4173 but
@@ -60,10 +60,10 @@ preview = spawn(["bunx", "vite", "preview", "--port", String(PORT)], {
 try {
   await waitForServer();
   await run("accessibility", ["bun", "run", "tools/audit-a11y.ts", BASE]);
-  await run("analytics privacy", [
+  await run("request privacy", [
     "bun",
     "run",
-    "tools/audit-analytics.ts",
+    "tools/audit-requests.ts",
     BASE,
   ]);
   await run("performance", ["bun", "run", "tools/measure-perf.ts", BASE]);
