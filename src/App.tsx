@@ -26,7 +26,6 @@ import {
   MAX_SCENARIOS,
 } from "@/hooks/useScenarios";
 import { TAGLINE } from "@/lib/brand";
-import { analytics } from "@/lib/analytics";
 import { useTheme } from "@/hooks/useTheme";
 import { DEFAULT_STATE, type CalculatorState, type Currency } from "@/types";
 
@@ -249,18 +248,11 @@ function App() {
     (newState: CalculatorState) => {
       updateActiveScenario(newState);
 
-      if (newState.currency !== currentState.currency) {
-        analytics.currencySwitched(newState);
-      }
-
       if (debounceRef.current) {
         clearTimeout(debounceRef.current);
       }
 
       debounceRef.current = setTimeout(() => {
-        // Once per burst of edits, not once per keystroke
-        analytics.calculationChanged(newState);
-
         if (savedShownRef.current) return;
         savedShownRef.current = true;
         setShowSaved(true);
@@ -269,7 +261,7 @@ function App() {
         }, 4000);
       }, 1000);
     },
-    [updateActiveScenario, currentState.currency],
+    [updateActiveScenario],
   );
 
   useEffect(
@@ -298,7 +290,6 @@ function App() {
     setEditingName(getScenarioName(scenarios.length));
     focusTabRef.current = newId;
     setViewMode("calculator");
-    analytics.scenarioAdded(scenarios.length + 1);
   }, [createScenario, scenarios.length]);
 
   const startRename = useCallback((id: string, currentName: string) => {
@@ -320,8 +311,7 @@ function App() {
 
   const handleOpenCompare = useCallback(() => {
     setViewMode("compare");
-    analytics.compareOpened(scenarios.length);
-  }, [scenarios.length]);
+  }, []);
 
   const handleDeleteScenario = useCallback(
     (id: string) => {
@@ -377,12 +367,8 @@ function App() {
   const handleCurrencyChange = useCallback(
     (currency: string) => {
       updateAllScenarios({ currency: currency as Currency });
-      analytics.currencySwitched({
-        ...currentState,
-        currency: currency as Currency,
-      });
     },
-    [updateAllScenarios, currentState],
+    [updateAllScenarios],
   );
 
   const handleRegionChange = useCallback(
@@ -412,8 +398,7 @@ function App() {
   const handleConfirmLocation = useCallback(() => {
     localStorage.setItem("celery-location-confirmed", "true");
     setLocationConfirmed(true);
-    analytics.onboardingCompleted(currentState);
-  }, [currentState]);
+  }, []);
 
   const currentCountry = getCountry(currentState.country);
   const canCompare = scenarios.length >= 2;
@@ -527,8 +512,8 @@ function App() {
                 : `${taxYear} brackets, single filer. An estimate, not tax advice.`}
             </p>
             <p>
-              Your figures stay in your browser. Anonymous usage analytics are
-              collected.
+              Your figures stay in your browser. Visits are counted without
+              cookies.
             </p>
           </div>
         </div>
@@ -568,11 +553,10 @@ function App() {
             the page itself never grows wider than the viewport. */}
         <nav className="mb-6" aria-label="Scenarios and location">
           <div className="flex flex-wrap items-center gap-x-1 border-b border-rule">
-            {/* Scenario tabs. ph-no-capture: tab names can carry a rate, so
-                clicks here are not sent to analytics at all. */}
+            {/* Scenario tabs. */}
             <div
               ref={tabStripRef}
-              className="ph-no-capture -mb-px flex min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] lg:flex-[0_1_auto] [&::-webkit-scrollbar]:hidden"
+              className="-mb-px flex min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] lg:flex-[0_1_auto] [&::-webkit-scrollbar]:hidden"
             >
               {scenarios.map((scenario, index) => {
                 const isActive =

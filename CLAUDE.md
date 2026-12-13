@@ -14,7 +14,7 @@ Current state and open decisions: `STATUS.md`.
 - shadcn/ui components (Radix primitives)
 - Vitest for unit tests (166)
 - Playwright for E2E tests (60, Chromium)
-- PostHog for analytics (production builds only; `src/lib/analytics.ts`)
+- Cloudflare Web Analytics for cookieless visit counts (production builds only; `src/lib/cloudflare-beacon.ts`). No product analytics: PostHog was removed on purpose (income privacy), so don't add it back
 
 ## Key Commands
 ```bash
@@ -27,7 +27,7 @@ bun run test:e2e     # Playwright E2E tests
 bun run lint         # ESLint
 bun run typecheck    # tsc, no emit
 bun run a11y         # axe scan of every view; needs `bun run preview` on :4173
-bun run privacy      # fails if any figure or name reaches PostHog; needs the preview server
+bun run privacy      # fails if a request goes to an unnamed site or carries a figure or name; needs the preview server
 bun run verify       # typecheck + lint + unit + build + a11y + privacy + perf
 bun run brand        # regenerate favicon, icons, share image and 404.html from src/lib/mark.ts
 bun run indexnow     # tell IndexNow search engines the site changed (after a deploy)
@@ -66,10 +66,10 @@ bun run indexnow     # tell IndexNow search engines the site changed (after a de
 
 ## Testing Patterns
 - Unit tests: `*.test.ts` files alongside source
-- E2E tests: `e2e/` folder with Playwright. Import `test` and `expect` from `e2e/fixtures.ts`, not `@playwright/test`: the fixture blocks PostHog and mocks exchange rates
+- E2E tests: `e2e/` folder with Playwright. Import `test` and `expect` from `e2e/fixtures.ts`, not `@playwright/test`: the fixture blocks the Cloudflare beacon and mocks exchange rates
 - Use `data-testid` attributes for reliable E2E selectors
 - `AnimatedNumber` animates its digits; read `data-value` (or the non-`aria-hidden` text) for the exact figure rather than waiting on the animation
-- Playwright runs are treated as bots by PostHog and send nothing, but block `posthog.com` anyway when driving a production build
+- The Cloudflare beacon skips automated browsers, but block `cloudflareinsights.com` anyway when driving a production build
 
 ## Conventions
 - Functional components with hooks

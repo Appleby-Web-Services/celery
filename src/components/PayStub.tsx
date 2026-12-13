@@ -97,8 +97,7 @@ export function PayStub({ stub, usingFallbackRates }: PayStubProps) {
     formatCurrency(n, currency);
 
   return (
-    /* ph-no-capture: a click anywhere on the slip is not sent to analytics. */
-    <section aria-label="Pay stub" className="ph-no-capture">
+    <section aria-label="Pay stub">
       <div className="stub-wrap">
         <div className="stub px-5 sm:px-6">
           {/* Who paid, for what, where */}

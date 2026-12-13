@@ -17,7 +17,7 @@ Celery works out take-home pay from an hourly rate, a salary or a monthly retain
 - **Scenarios and Compare**: Save up to 10 scenarios and compare them in one table, with a difference column and a one-line verdict
 - **Pay stub**: The result reads as a pay stub you can copy or download as an image
 - **Offline-First**: PWA that works without internet
-- **Local Storage, No Accounts**: Your figures stay in your browser (localStorage). There is no URL or shareable state. Anonymous usage analytics are collected with PostHog, with clicked text and attributes masked
+- **Local Storage, No Accounts**: Your figures stay in your browser (localStorage). There is no URL or shareable state. Visits are counted with Cloudflare Web Analytics, without cookies
 
 ## Tech Stack
 
@@ -25,7 +25,7 @@ Celery works out take-home pay from an hourly rate, a salary or a monthly retain
 - **Tailwind CSS** + **shadcn/ui** for styling
 - **Vitest** for unit tests (112) and **Playwright** for end-to-end tests (57)
 - **vite-plugin-pwa** for offline support
-- **PostHog** for anonymous usage analytics (page views, clicks, and a few named events; it sets a cookie)
+- **Cloudflare Web Analytics** for cookieless visit counts
 
 ## Development
 
@@ -67,9 +67,9 @@ with each section open, and Compare, at mobile and desktop widths, in the
 light and dark themes.
 
 `bun run privacy` needs the same preview server. It drives the production
-build, intercepts every request to PostHog and fails if a rate, a salary, a
-result, a scenario name, clicked text or an element attribute is in any of
-them. The privacy copy on the site depends on it passing.
+build, intercepts every request to another site and fails if one goes
+anywhere but Cloudflare Web Analytics and the Frankfurter API, or if a rate,
+a salary, a result or a scenario name is in any of them. The privacy copy on the site depends on it passing.
 
 ## Deployment
 
@@ -84,14 +84,11 @@ https://github.com/Appleby-Web-Services/celery/issues.
 
 ### Analytics
 
-PostHog is loaded after the page is idle, in production builds only. It is
-configured with two build-time variables (see `.env.example`):
-`VITE_PUBLIC_POSTHOG_KEY` and `VITE_PUBLIC_POSTHOG_HOST`. Without a key no
-analytics code runs. Named events live in `src/lib/analytics.ts` and carry
-only country, employment type, currency code and scenario count. Autocapture
-runs with `mask_all_text` and `mask_all_element_attributes`, the scenario
-tabs and the pay stub are `ph-no-capture`, and session recording is disabled
-in code.
+Visits are counted by Cloudflare Web Analytics only (`src/lib/cloudflare-beacon.ts`):
+cookieless page views, loaded in production builds when
+`VITE_CF_BEACON_TOKEN` is set (the repo variable `CF_BEACON_TOKEN`). There is
+no product analytics: PostHog was removed in December 2026 because a pay
+calculator's visitors should not be tracked beyond a visit count.
 
 ## Tax Data Sources
 

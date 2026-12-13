@@ -15,7 +15,7 @@
     "test:e2e:ui": "playwright test --ui",
     "perf": "bun run tools/measure-perf.ts",
     "a11y": "bun run tools/audit-a11y.ts",
-    "privacy": "bun run tools/audit-analytics.ts",
+    "privacy": "bun run tools/audit-requests.ts",
     "brand": "bun run scripts/generate-brand.ts",
     "indexnow": "bun run scripts/indexnow.ts",
     "verify": "bun run typecheck && bun run lint && bun run test:run && bun run build && bun run tools/verify.ts"
@@ -33,7 +33,6 @@
     "clsx": "^2.1.1",
     "framer-motion": "^12.26.2",
     "lucide-react": "^0.562.0",
-    "posthog-js": "^1.244.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tailwind-merge": "^3.4.0"

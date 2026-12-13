@@ -262,7 +262,7 @@ test.describe("phone (390px)", () => {
     await privacy.scrollIntoViewIfNeeded();
     await expect(privacy).toBeVisible();
     await expect(
-      page.getByText("Anonymous usage analytics are collected.", {
+      page.getByText("Visit counts", {
         exact: true,
       }),
     ).toBeVisible();

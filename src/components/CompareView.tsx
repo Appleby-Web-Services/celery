@@ -216,7 +216,7 @@ export function CompareView({ scenarios }: CompareViewProps) {
         role="region"
         aria-label="Scenario comparison"
         tabIndex={0}
-        className="ph-no-capture -mx-4 overflow-x-auto px-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:mx-0 sm:px-0"
+        className="-mx-4 overflow-x-auto px-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:mx-0 sm:px-0"
       >
         <table
           className="w-full border-collapse text-sm"
