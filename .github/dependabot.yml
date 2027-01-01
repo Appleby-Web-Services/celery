@@ -1,0 +1,29 @@
+# Copied from factory-rules 30941279. Change it there, not here.
+# Big new versions aren't in the weekly pull request, because one that breaks would hold up the rest. Look at those by hand.
+version: 2
+multi-ecosystem-groups:
+  weekly:
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Vancouver
+updates:
+  - package-ecosystem: bun
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
